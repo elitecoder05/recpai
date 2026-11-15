@@ -71,3 +71,4 @@ The app reads the API URL from `mobile/.env` (`EXPO_PUBLIC_API_URL`):
 5. **Community** — feed (posts, likes), challenges (join + daily progress), groups (create Friends/Family groups, share recipes), your recipe history.
 6. **Profile & Subscription** — stats, editable nutrition goals, Free/Premium (monthly/yearly) mock purchase.
 # recpai
+# recpai
