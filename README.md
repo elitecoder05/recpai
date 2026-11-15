@@ -70,3 +70,4 @@ The app reads the API URL from `mobile/.env` (`EXPO_PUBLIC_API_URL`):
 4. **Scan** — camera (PhonePe-style scanner). Capture → cuisine style + servings → AI generates the recipe (estimated time, groceries list, ingredients with quantities, process steps) → **Add to My Meals** saves the recipe and logs it to the daily graph + streak.
 5. **Community** — feed (posts, likes), challenges (join + daily progress), groups (create Friends/Family groups, share recipes), your recipe history.
 6. **Profile & Subscription** — stats, editable nutrition goals, Free/Premium (monthly/yearly) mock purchase.
+# recpai
