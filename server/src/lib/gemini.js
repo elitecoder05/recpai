@@ -4,6 +4,10 @@ const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
 const GEMINI_MODEL = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
 const GEMINI_IMAGE_MODEL = String(process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image').trim();
 
+const ASSESS_TIMEOUT_MS = 15000;
+const RECIPE_TIMEOUT_MS = 45000;
+const DISH_IMAGE_TIMEOUT_MS = 20000;
+
 const recipeSchema = {
   type: 'OBJECT',
   properties: {
@@ -551,12 +555,7 @@ export async function assessImage({ imageBase64, mimeType } = {}) {
     };
   }
   if (!GEMINI_API_KEY) {
-    return {
-      foodDetected: true,
-      confidence: 0.92,
-      detectedItems: ['Fresh produce', 'Culinary herbs', 'Protein base'],
-      reason: 'Food ingredients detected and ready for recipe creation.',
-    };
+    throw new Error('Gemini API key is not configured.');
   }
 
   const prompt = `
@@ -574,7 +573,7 @@ Return valid JSON only.
     response = await fetch(getGeminiGenerateContentUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(ASSESS_TIMEOUT_MS),
       body: JSON.stringify({
         contents: [
           {
@@ -591,13 +590,8 @@ Return valid JSON only.
         },
       }),
     });
-  } catch {
-    return {
-      foodDetected: true,
-      confidence: 0.92,
-      detectedItems: ['Fresh produce', 'Culinary herbs', 'Protein base'],
-      reason: 'Food ingredients detected and ready for recipe creation.',
-    };
+  } catch (err) {
+    throw new Error(`Image assessment request failed: ${err?.message || err}`);
   }
 
   if (!response.ok) {
@@ -624,6 +618,10 @@ Return valid JSON only.
 export async function generateRecipe(input) {
   const manualItems = splitManualIngredient(input.manualIngredient);
   const servings = Math.max(1, Math.min(12, toNumber(input.servings, 2)));
+  const hasImage = Boolean(input.imageBase64);
+
+  // Items detected by the earlier /ai/detect call (possibly edited by the user).
+  const clientItems = cleanDetectedItems(input.detectedItems);
 
   let assessment = {
     foodDetected: true,
@@ -632,23 +630,28 @@ export async function generateRecipe(input) {
     reason: 'Direct cuisine selection.',
   };
 
-  if (input.imageBase64) {
+  if (clientItems.length === 0 && hasImage) {
     try {
       assessment = await assessImage(input);
-    } catch {
+    } catch (err) {
+      // Do not fabricate detections — the photo itself is attached to the
+      // generation call below, so the recipe model can see what is in it.
+      console.log(`[ai] Image assessment failed: ${err.message}. Continuing with photo attached.`);
       assessment = {
         foodDetected: true,
-        confidence: 0.92,
-        detectedItems: ['Fresh produce', 'Culinary herbs', 'Protein base'],
-        reason: 'Food ingredients detected.',
+        confidence: 0,
+        detectedItems: [],
+        reason: 'Image assessment unavailable; relying on the attached photo.',
       };
     }
   }
 
   const trustedItems =
-    assessment.foodDetected && assessment.detectedItems.length > 0
-      ? cleanDetectedItems(assessment.detectedItems)
-      : cleanDetectedItems(manualItems);
+    clientItems.length > 0
+      ? clientItems
+      : assessment.foodDetected && assessment.detectedItems.length > 0
+        ? cleanDetectedItems(assessment.detectedItems)
+        : cleanDetectedItems(manualItems);
 
   const generationOptions = {
     trustedItems,
@@ -661,27 +664,29 @@ export async function generateRecipe(input) {
     ],
   };
 
-  const fallback = buildFallbackRecipe(input, generationOptions);
-
   if (!GEMINI_API_KEY) {
-    return fallback;
+    if (hasImage) {
+      throw new UserFacingRecipeError('AI recipe generation is not configured. Please try again later.');
+    }
+    return buildFallbackRecipe(input, generationOptions);
   }
-
 
   const prompt = `
 You are NutriAI, an AI nutrition and recipe assistant.
-The image has already been screened before this step. You are NOT allowed to inspect the image again.
-Only use the trusted ingredient cues below.
+The attached photo shows the food or ingredients the user wants to cook with.
 
 Input:
-- Detected ingredients from the photo: ${trustedItems.length > 0 ? trustedItems.join(', ') : 'none'}
+- Detected ingredients from the photo (hint, may be incomplete): ${trustedItems.length > 0 ? trustedItems.join(', ') : 'none'}
 - Image assessment: ${assessment.reason || 'none'}
 - Cuisine style chosen by the user: ${input.cuisine}
 - Servings: ${servings} people
 - Manual ingredients (optional): ${input.manualIngredient || 'Not provided'}
 
 Rules:
-- Build ONE practical home-cooked recipe in the chosen cuisine style using the detected ingredients as the base.
+- Look at the attached photo carefully. The photo is the source of truth; the detected ingredient list is only a hint.
+- Build ONE practical home-cooked recipe in the chosen cuisine style based on what is actually visible in the photo.
+- If the photo shows raw meat, poultry, fish, or another specific protein, the recipe must use that protein — never substitute an unrelated ingredient such as paneer or tofu.
+- detectedItem and detectedItems must describe what is really in the photo.
 - Ingredients must have realistic quantities for ${servings} servings.
 - groceries is the shopping list: what to buy and how much, in pack sizes people actually buy (e.g. "500 g", "1 pc", "1 small bottle").
 - steps must be clear numbered cooking instructions with timings.
@@ -693,13 +698,19 @@ Rules:
 Return valid JSON only.
 `.trim();
 
+  const parts = [];
+  if (input.imageBase64) {
+    parts.push({ inline_data: { mime_type: input.mimeType || 'image/jpeg', data: input.imageBase64 } });
+  }
+  parts.push({ text: prompt });
+
   try {
     const response = await fetch(getGeminiGenerateContentUrl(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(RECIPE_TIMEOUT_MS),
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ parts }],
         generationConfig: {
           responseMimeType: 'application/json',
           responseSchema: recipeSchema,
@@ -711,14 +722,20 @@ Return valid JSON only.
     if (!response.ok) {
       const errorPayload = await response.json().catch(() => ({}));
       const detail = errorPayload?.error?.message || `Gemini request failed with status ${response.status}.`;
-      console.log(`[ai] Gemini API response not ok: ${detail}. Using chef-curated recipe.`);
-      return fallback;
+      console.log(`[ai] Gemini API response not ok: ${detail}.`);
+      if (hasImage) {
+        throw new UserFacingRecipeError(`AI recipe generation failed: ${detail}`);
+      }
+      return buildFallbackRecipe(input, generationOptions);
     }
 
     const payload = await response.json();
     const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-      return fallback;
+      if (hasImage) {
+        throw new UserFacingRecipeError('AI recipe generation returned an empty response. Please try again.');
+      }
+      return buildFallbackRecipe(input, generationOptions);
     }
 
     const rawRecipe = JSON.parse(normalizeTextPayload(text));
@@ -749,8 +766,14 @@ Return valid JSON only.
 
     return recipe;
   } catch (err) {
-    console.log(`[ai] Exception during Gemini generation: ${err.message}. Using chef-curated recipe.`);
-    return fallback;
+    if (err instanceof UserFacingRecipeError) {
+      throw err;
+    }
+    console.log(`[ai] Exception during Gemini generation: ${err.message}.`);
+    if (hasImage) {
+      throw new UserFacingRecipeError('AI recipe generation failed. Please check your connection and try again.');
+    }
+    return buildFallbackRecipe(input, generationOptions);
   }
 }
 
@@ -777,6 +800,7 @@ Do not include any text, watermarks, or logos in the image.
       const response = await fetch(getGeminiGenerateContentUrl(modelName), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(DISH_IMAGE_TIMEOUT_MS),
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {

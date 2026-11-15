@@ -27,7 +27,6 @@ import { useAuth } from '@/lib/auth-context';
 
 import { CalorieProgressRing } from '@/components/dashboard/CalorieProgressRing';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
-import { DashboardStatusBar } from '@/components/dashboard/DashboardStatusBar';
 import { DateSelector } from '@/components/dashboard/DateSelector';
 import { MacroSummary } from '@/components/dashboard/MacroSummary';
 import { NutritionTabs } from '@/components/dashboard/NutritionTabs';
@@ -165,12 +164,11 @@ export default function DashboardScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar hidden style="light" />
+      <StatusBar style="light" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content(scale)}
         showsVerticalScrollIndicator={false}>
-        <DashboardStatusBar />
         <DashboardHeader name={user?.name ?? 'there'} />
         <DateSelector
           date={date}

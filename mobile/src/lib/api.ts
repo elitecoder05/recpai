@@ -1,6 +1,21 @@
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
-const API_URL = `${(process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:2000').replace(/\/$/, '')}/api`;
+// On a physical device "localhost" is the phone itself — during development,
+// point localhost API URLs at the host serving the app (Metro) instead.
+function resolveApiBase(): string {
+  let base = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:2000').replace(/\/$/, '');
+  if (Platform.OS !== 'web') {
+    const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
+    if (devHost) {
+      base = base.replace(/\/\/(localhost|127\.0\.0\.1)(?=[/:]|$)/, `//${devHost}`);
+    }
+  }
+  return base;
+}
+
+const API_URL = `${resolveApiBase()}/api`;
 const TOKEN_KEY = 'nutriai-token';
 
 export interface Goals {
@@ -279,7 +294,7 @@ export const api = {
   detect: (imageBase64: string, mimeType = 'image/jpeg') =>
     request<{ assessment: Assessment }>('POST', '/ai/detect', { imageBase64, mimeType }),
 
-  generateRecipe: (input: { imageBase64?: string; mimeType?: string; cuisine: string; servings: number; manualIngredient?: string }) =>
+  generateRecipe: (input: { imageBase64?: string; mimeType?: string; cuisine: string; servings: number; manualIngredient?: string; detectedItems?: string[] }) =>
     request<{ recipe: Recipe }>('POST', '/ai/recipe', input),
 
   saveRecipe: (recipe: Recipe) =>

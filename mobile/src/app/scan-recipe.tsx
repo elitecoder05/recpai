@@ -68,6 +68,7 @@ export default function ScanRecipeScreen() {
           imageBase64: scanFlow.imageBase64 ?? undefined,
           cuisine,
           servings: initialServings,
+          detectedItems: scanFlow.detectedItems.length > 0 ? scanFlow.detectedItems : undefined,
         })
         .then((payload) => {
           if (!active) return;
