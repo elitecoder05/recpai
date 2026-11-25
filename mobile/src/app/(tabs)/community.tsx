@@ -26,31 +26,32 @@ import {
   PlusIcon,
   ShareIcon,
   SparkleIcon,
-  TrophyIcon,
   UsersIcon,
 } from '@/components/icons';
 import {
   api,
-  type CommunityChallenge,
   type CommunityGroup,
   type CommunityPost,
   type Recipe,
 } from '@/lib/api';
 
-type CommunityTab = 'feed' | 'challenges' | 'groups';
+type CommunityTab = 'friends' | 'family';
+
+const TAB_KIND: Record<CommunityTab, 'Friends' | 'Family'> = {
+  friends: 'Friends',
+  family: 'Family',
+};
 
 export default function CommunityScreen() {
   const { scale } = useAppFrame();
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string; groupId?: string }>();
   const [tab, setTab] = useState<CommunityTab>(() => {
-    if (params.tab === 'challenges' || params.tab === 'groups') return params.tab;
-    return 'feed';
+    if (params.tab === 'family') return 'family';
+    return 'friends';
   });
   const [loading, setLoading] = useState(true);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
-  const [completedChallenge, setCompletedChallenge] = useState<CommunityChallenge | null>(null);
-  const [challenges, setChallenges] = useState<CommunityChallenge[]>([]);
   const [groups, setGroups] = useState<CommunityGroup[]>([]);
   const [myRecipes, setMyRecipes] = useState<Recipe[]>([]);
   const [filterGroup, setFilterGroup] = useState<CommunityGroup | null>(null);
@@ -69,6 +70,7 @@ export default function CommunityScreen() {
   const [createPostVisible, setCreatePostVisible] = useState(false);
   const [newPostText, setNewPostText] = useState('');
   const [selectedRecipeForPost, setSelectedRecipeForPost] = useState<Recipe | null>(null);
+  const [postGroupId, setPostGroupId] = useState<string | null>(null);
   const [creatingPost, setCreatingPost] = useState(false);
 
   // Comments Modal
@@ -79,15 +81,12 @@ export default function CommunityScreen() {
   const load = useCallback(async (groupId?: string) => {
     setLoading(true);
     try {
-      const [postsPayload, challengesPayload, groupsPayload, recipesPayload] = await Promise.all([
+      const [postsPayload, groupsPayload, recipesPayload] = await Promise.all([
         api.posts(groupId),
-        api.challenges(),
         api.groups(),
         api.myRecipes(),
       ]);
       setPosts(postsPayload.posts);
-      setChallenges(challengesPayload.challenges);
-      setCompletedChallenge(challengesPayload.challenges.find((c) => c.completed) ?? null);
       setGroups(groupsPayload.groups);
       setMyRecipes(recipesPayload.recipes);
     } catch {
@@ -99,7 +98,7 @@ export default function CommunityScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      if (params.tab === 'feed' || params.tab === 'challenges' || params.tab === 'groups') {
+      if (params.tab === 'friends' || params.tab === 'family') {
         setTab(params.tab as CommunityTab);
       }
       load(filterGroup?.id);
@@ -132,7 +131,7 @@ export default function CommunityScreen() {
       await api.createGroup(newGroupName.trim(), newGroupKind);
       setCreateGroupVisible(false);
       setNewGroupName('');
-      setNewGroupKind('Friends');
+      setNewGroupKind(TAB_KIND[tab]);
       await load(filterGroup?.id);
     } finally {
       setCreatingGroup(false);
@@ -158,11 +157,12 @@ export default function CommunityScreen() {
       await api.createPost({
         text: newPostText.trim() || undefined,
         recipeId: selectedRecipeForPost?._id || selectedRecipeForPost?.id || undefined,
-        groupId: filterGroup?.id || undefined,
+        groupId: postGroupId || undefined,
       });
       setCreatePostVisible(false);
       setNewPostText('');
       setSelectedRecipeForPost(null);
+      setPostGroupId(null);
       await load(filterGroup?.id);
     } finally {
       setCreatingPost(false);
@@ -191,32 +191,26 @@ export default function CommunityScreen() {
     }
   }
 
-  async function joinOrProgress(challenge: CommunityChallenge) {
-    try {
-      if (!challenge.joined) {
-        await api.joinChallenge(challenge.key);
-      } else if (!challenge.completed) {
-        await api.challengeProgress(challenge.key);
-      }
-      const refreshed = await api.challenges();
-      setChallenges(refreshed.challenges);
-      setCompletedChallenge(refreshed.challenges.find((item) => item.completed) ?? null);
-    } catch {
-      // ignore
-    }
-  }
+  const kind = TAB_KIND[tab];
+  const groupsForTab = groups.filter((group) => group.kind === kind);
+  const activeFilter = filterGroup && filterGroup.kind === kind ? filterGroup : null;
+  const groupNamesForTab = new Set(groupsForTab.map((group) => group.name));
+  const tabPosts = activeFilter
+    ? posts.filter((post) => post.groupName === activeFilter.name)
+    : posts.filter((post) => post.groupName != null && groupNamesForTab.has(post.groupName));
+  const postTargetGroups = groupsForTab;
 
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 150 * scale }}>
+        contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <Text style={title(scale)}>Community</Text>
-        <Text style={subtitle(scale)}>Real people. Real food. Real progress.</Text>
+        <Text style={subtitle(scale)}>Cook, share and stay on track with Friends &amp; Family.</Text>
 
         <View style={segmentWrap(scale)}>
-          {(['feed', 'challenges', 'groups'] as CommunityTab[]).map((item) => {
+          {(['friends', 'family'] as CommunityTab[]).map((item) => {
             const active = tab === item;
             return (
               <Pressable
@@ -225,14 +219,14 @@ export default function CommunityScreen() {
                 style={segmentButton(active, scale)}>
                 {active ? (
                   <LinearGradient
-                    colors={['#B74FF5', '#753AFF']}
+                    colors={['#A8B99A', '#71816A']}
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
                     style={segmentGradient(scale)}
                   />
                 ) : null}
                 <Text style={[segmentText(scale), active && styles.segmentTextActive]}>
-                  {item === 'feed' ? 'Feed' : item === 'challenges' ? 'Challenges' : 'Groups'}
+                  {TAB_KIND[item]}
                 </Text>
               </Pressable>
             );
@@ -243,56 +237,95 @@ export default function CommunityScreen() {
           <View style={loaderWrap(scale)}>
             <ActivityIndicator size="large" color={NutriColors.purple} />
           </View>
-        ) : tab === 'feed' ? (
+        ) : (
           <View style={listWrap(scale)}>
-            {/* Action Bar: Create Post & Filter */}
+            {/* Action Bar: title, filter chip & share */}
             <View style={feedHeaderRow(scale)}>
               <View style={styles.feedHeadText}>
                 <Text style={feedSectionTitle(scale)}>
-                  {filterGroup ? `${filterGroup.name} Feed` : 'Community Feed'}
+                  {activeFilter ? `${activeFilter.name} Posts` : `${TAB_KIND[tab]} Circle`}
                 </Text>
-                {filterGroup ? (
+                {activeFilter ? (
                   <Pressable onPress={() => setFilterGroup(null)} style={clearFilterChip(scale)}>
                     <Text style={clearFilterText(scale)}>Clear filter (show all)</Text>
-                    <CloseIcon size={12 * scale} color="#D9A8FF" />
+                    <CloseIcon size={12 * scale} color="#C6D0BA" />
                   </Pressable>
-                ) : null}
+                ) : (
+                  <Text style={feedSectionSub(scale)}>
+                    {groupsForTab.length} {groupsForTab.length === 1 ? 'group' : 'groups'} •{' '}
+                    {tabPosts.length} {tabPosts.length === 1 ? 'post' : 'posts'}
+                  </Text>
+                )}
               </View>
 
               <Pressable
-                onPress={() => setCreatePostVisible(true)}
+                onPress={() => {
+                  setPostGroupId(null);
+                  setCreatePostVisible(true);
+                }}
                 style={createPostButton(scale)}>
                 <LinearGradient
-                  colors={['#B74FF5', '#753AFF']}
+                  colors={['#A8B99A', '#71816A']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={createPostGradient(scale)}>
-                  <PlusIcon size={16 * scale} />
+                  <PlusIcon size={16 * scale} color="#202521" />
                   <Text style={createPostButtonText(scale)}>Share</Text>
                 </LinearGradient>
               </Pressable>
             </View>
 
-            {completedChallenge ? (
-              <View style={challengeBanner(scale)}>
-                <LinearGradient
-                  colors={['#8F3BF3', '#B74FF5']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={bannerGradient(scale)}>
-                  <CheckCircleIcon size={26 * scale} circleColor="#FFFFFF" checkColor="#7C3AED" />
-                  <View style={styles.bannerText}>
-                    <Text style={bannerTitle(scale)} numberOfLines={1}>
-                      {completedChallenge.name}
-                    </Text>
-                    <Text style={bannerBody(scale)}>Completed — 200 points earned!</Text>
+            {/* Groups of this circle */}
+            <Text style={groupSectionTitle(scale)}>Your {TAB_KIND[tab]} Groups</Text>
+            {groupsForTab.map((group) => (
+              <Pressable
+                key={group.id}
+                onPress={() => setFilterGroup(activeFilter?.id === group.id ? null : group)}
+                style={groupCard(scale)}>
+                <View style={groupAvatarWrap(scale)}>
+                  <UsersIcon size={24 * scale} color={NutriColors.blue} />
+                </View>
+                <View style={styles.groupText}>
+                  <Text style={groupName(scale)} numberOfLines={1}>
+                    {group.name}
+                  </Text>
+                  <View style={groupMetaRow(scale)}>
+                    <UsersIcon size={15 * scale} color={NutriColors.textFaint} />
+                    <Text style={groupMeta(scale)}>{group.members} members</Text>
+                    <SparkleIcon size={13 * scale} color={NutriColors.textFaint} />
+                    <Text style={groupMeta(scale)}>{group.sharedRecipes} recipes shared</Text>
                   </View>
-                  <TrophyIcon size={26 * scale} color="#FFD76B" />
-                </LinearGradient>
-              </View>
+                </View>
+                <Pressable
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    setShareGroup(group);
+                  }}
+                  style={shareButton(scale)}>
+                  <ShareIcon size={16 * scale} color="#C6D0BA" />
+                </Pressable>
+              </Pressable>
+            ))}
+
+            {groupsForTab.length === 0 ? (
+              <Text style={createGroupHint(scale)}>
+                No {TAB_KIND[tab].toLowerCase()} groups yet. Create one to start sharing recipes.
+              </Text>
             ) : null}
 
-            {posts.map((post) => (
+            <Pressable
+              style={createGroupButton(scale)}
+              onPress={() => {
+                setNewGroupKind(TAB_KIND[tab]);
+                setCreateGroupVisible(true);
+              }}>
+              <PlusIcon size={20 * scale} />
+              <Text style={createGroupText(scale)}>Create {TAB_KIND[tab]} Group</Text>
+            </Pressable>
+
+            {/* Posts shared within this circle */}
+            <Text style={groupSectionTitle(scale)}>Shared Recipes &amp; Updates</Text>
+            {tabPosts.map((post) => (
               <PostCard
                 key={post.id}
                 post={post}
@@ -310,120 +343,17 @@ export default function CommunityScreen() {
               />
             ))}
 
-            {posts.length === 0 ? (
+            {tabPosts.length === 0 ? (
               <View style={emptyFeedWrap(scale)}>
                 <SparkleIcon size={32 * scale} color={NutriColors.purple} />
-                <Text style={emptyFeedTitle(scale)}>No posts yet</Text>
+                <Text style={emptyFeedTitle(scale)}>Nothing shared yet</Text>
                 <Text style={emptyFeedSubtitle(scale)}>
-                  Be the first to share your recipe or healthy cooking progress with the community!
+                  Share a recipe with your {TAB_KIND[tab].toLowerCase()} groups — it will show up here.
                 </Text>
               </View>
             ) : null}
-          </View>
-        ) : tab === 'challenges' ? (
-          <View style={listWrap(scale)}>
-            {challenges.map((challenge) => (
-              <View key={challenge.key} style={challengeCard(scale)}>
-                <View style={challengeTopRow(scale)}>
-                  <View style={challengeIconWrap(scale)}>
-                    <TrophyIcon size={24 * scale} color={NutriColors.amber} />
-                  </View>
-                  <View style={styles.challengeHeadText}>
-                    <Text style={challengeName(scale)}>{challenge.name}</Text>
-                    <Text style={challengeParticipants(scale)}>
-                      {challenge.participants.toLocaleString('en-US')} participants
-                    </Text>
-                  </View>
-                  {challenge.completed ? (
-                    <View style={doneChip(scale)}>
-                      <CheckCircleIcon size={15 * scale} circleColor={NutriColors.green} />
-                      <Text style={doneChipText(scale)}>Done</Text>
-                    </View>
-                  ) : (
-                    <Pressable onPress={() => joinOrProgress(challenge)} style={joinChip(scale)}>
-                      <Text style={joinChipText(scale)}>{challenge.joined ? '+ 1 day' : 'Join'}</Text>
-                    </Pressable>
-                  )}
-                </View>
-                <Text style={challengeDescription(scale)}>{challenge.description}</Text>
-                <View style={progressTrack(scale)}>
-                  <LinearGradient
-                    colors={['#B74FF5', '#753AFF']}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                    style={{
-                      width: `${Math.round((challenge.progress / challenge.days) * 100)}%`,
-                      height: '100%',
-                      borderRadius: 3,
-                    }}
-                  />
-                </View>
-                <View style={challengeMetaRow(scale)}>
-                  <Text style={challengeMeta(scale)}>
-                    {challenge.progress}/{challenge.days} days
-                  </Text>
-                  <Text style={challengeMeta(scale)} numberOfLines={1}>
-                    🏆 {challenge.reward}
-                  </Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        ) : (
-          <View style={listWrap(scale)}>
-            <Text style={groupSectionTitle(scale)}>Your Groups</Text>
-            {groups.map((group) => (
-              <Pressable
-                key={group.id}
-                onPress={() => {
-                  setFilterGroup(group);
-                  setTab('feed');
-                }}
-                style={groupCard(scale)}>
-                <View style={groupAvatarWrap(scale)}>
-                  <UsersIcon size={24 * scale} color={NutriColors.blue} />
-                </View>
-                <View style={styles.groupText}>
-                  <View style={groupNameRow(scale)}>
-                    <Text style={groupName(scale)} numberOfLines={1}>
-                      {group.name}
-                    </Text>
-                    <View style={kindChip(scale, group.kind)}>
-                      <Text style={kindChipText(scale, group.kind)}>{group.kind}</Text>
-                    </View>
-                  </View>
-                  <View style={groupMetaRow(scale)}>
-                    <UsersIcon size={15 * scale} color={NutriColors.textFaint} />
-                    <Text style={groupMeta(scale)}>{group.members} members</Text>
-                    <SparkleIcon size={13 * scale} color={NutriColors.textFaint} />
-                    <Text style={groupMeta(scale)}>{group.sharedRecipes} recipes shared</Text>
-                  </View>
-                </View>
-                <Pressable
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    setShareGroup(group);
-                  }}
-                  style={shareButton(scale)}>
-                  <ShareIcon size={16 * scale} color="#D9A8FF" />
-                </Pressable>
-              </Pressable>
-            ))}
 
-            {groups.length === 0 ? (
-              <Text style={createGroupHint(scale)}>
-                You have no groups yet. Create one with friends or family to share recipes.
-              </Text>
-            ) : null}
-
-            <Pressable style={createGroupButton(scale)} onPress={() => setCreateGroupVisible(true)}>
-              <PlusIcon size={20 * scale} />
-              <Text style={createGroupText(scale)}>Create Group</Text>
-            </Pressable>
-            <Text style={createGroupHint(scale)}>
-              Create a group with friends or family and share recipes with each other.
-            </Text>
-
+            {/* Recipe History */}
             <Text style={groupSectionTitle(scale)}>Your Recipe History</Text>
             {myRecipes.map((recipe) => (
               <Pressable
@@ -555,6 +485,30 @@ export default function CommunityScreen() {
               onChangeText={setNewPostText}
             />
 
+            <Text style={sheetLabel(scale)}>Share with a {TAB_KIND[tab].toLowerCase()} group</Text>
+            {postTargetGroups.length > 0 ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={attachScroll(scale)}>
+                {postTargetGroups.map((group) => {
+                  const isSelected = postGroupId === group.id;
+                  return (
+                    <Pressable
+                      key={group.id}
+                      onPress={() => setPostGroupId(isSelected ? null : group.id)}
+                      style={attachChip(isSelected, scale)}>
+                      <Text style={attachChipText(isSelected, scale)} numberOfLines={1}>
+                        {group.name}
+                      </Text>
+                      {isSelected ? <CheckCircleIcon size={14 * scale} circleColor={NutriColors.green} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            ) : (
+              <Text style={attachEmptyText(scale)}>
+                Create a {TAB_KIND[tab].toLowerCase()} group first to share posts with them.
+              </Text>
+            )}
+
             <Text style={sheetLabel(scale)}>Attach a recipe from your history (optional)</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={attachScroll(scale)}>
               {myRecipes.map((r) => {
@@ -578,9 +532,11 @@ export default function CommunityScreen() {
 
             <Pressable
               onPress={handleCreatePost}
-              disabled={creatingPost || (!newPostText.trim() && !selectedRecipeForPost)}
+              disabled={creatingPost || !postGroupId || (!newPostText.trim() && !selectedRecipeForPost)}
               style={sheetButton(scale)}>
-              <Text style={sheetButtonText(scale)}>{creatingPost ? 'Posting…' : 'Post to Community'}</Text>
+              <Text style={sheetButtonText(scale)}>
+                {creatingPost ? 'Posting…' : postGroupId ? 'Share Post' : 'Pick a group above'}
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -714,10 +670,10 @@ function PostCard({
         <Pressable onPress={onLike} style={actionItem(scale)}>
           <HeartIcon
             size={20 * scale}
-            color={post.likedByMe ? '#FF5C7A' : NutriColors.textDim}
+            color={post.likedByMe ? '#C9786A' : NutriColors.textDim}
             filled={post.likedByMe}
           />
-          <Text style={[actionText(scale), post.likedByMe && { color: '#FF5C7A' }]}>
+          <Text style={[actionText(scale), post.likedByMe && { color: '#C9786A' }]}>
             {post.likes.toLocaleString('en-US')}
           </Text>
         </Pressable>
@@ -737,7 +693,7 @@ function PostCard({
 
 const modalBackdrop: ViewStyle = {
   flex: 1,
-  backgroundColor: 'rgba(1, 5, 15, 0.72)',
+  backgroundColor: 'rgba(16, 18, 16, 0.72)',
   justifyContent: 'flex-end',
 };
 
@@ -750,14 +706,8 @@ const styles = {
     flex: 1,
   } as ViewStyle,
   segmentTextActive: {
-    color: '#FFFFFF',
+    color: '#202521',
   } as TextStyle,
-  bannerText: {
-    flex: 1,
-  } as ViewStyle,
-  challengeHeadText: {
-    flex: 1,
-  } as ViewStyle,
   groupText: {
     flex: 1,
   } as ViewStyle,
@@ -777,7 +727,7 @@ const styles = {
     flex: 1,
   } as ViewStyle,
   kindOptionTextActive: {
-    color: '#FFFFFF',
+    color: '#202521',
     fontWeight: '700',
   } as TextStyle,
   modalDismiss: {
@@ -792,7 +742,7 @@ const loaderWrap = (scale: number): ViewStyle => ({
 });
 
 const title = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 34 * scale,
   fontWeight: '700',
   marginTop: 18 * scale,
@@ -844,7 +794,7 @@ const listWrap = (scale: number): ViewStyle => ({
   gap: 16 * scale,
   marginTop: 20 * scale,
   paddingHorizontal: 26 * scale,
-  paddingBottom: 150 * scale,
+  paddingBottom: 200 * scale,
 });
 
 const feedHeaderRow = (scale: number): ViewStyle => ({
@@ -855,9 +805,15 @@ const feedHeaderRow = (scale: number): ViewStyle => ({
 });
 
 const feedSectionTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 18 * scale,
   fontWeight: '700',
+});
+
+const feedSectionSub = (scale: number): TextStyle => ({
+  color: NutriColors.textFaint,
+  fontSize: 12.5 * scale,
+  marginTop: 3 * scale,
 });
 
 const clearFilterChip = (scale: number): ViewStyle => ({
@@ -868,7 +824,7 @@ const clearFilterChip = (scale: number): ViewStyle => ({
 });
 
 const clearFilterText = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
+  color: '#C6D0BA',
   fontSize: 12 * scale,
   fontWeight: '600',
 });
@@ -887,33 +843,9 @@ const createPostGradient = (scale: number): ViewStyle => ({
 });
 
 const createPostButtonText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#202521',
   fontSize: 13.5 * scale,
   fontWeight: '700',
-});
-
-const challengeBanner = (scale: number): ViewStyle => ({
-  borderRadius: 20 * scale,
-  overflow: 'hidden',
-});
-
-const bannerGradient = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 13 * scale,
-  padding: 18 * scale,
-});
-
-const bannerTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
-  fontSize: 15.5 * scale,
-  fontWeight: '700',
-});
-
-const bannerBody = (scale: number): TextStyle => ({
-  color: 'rgba(255, 255, 255, 0.85)',
-  fontSize: 13 * scale,
-  marginTop: 3,
 });
 
 const postCard = (scale: number): ViewStyle => ({
@@ -936,19 +868,19 @@ const postAvatar = (scale: number): ViewStyle => ({
   borderRadius: 22 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(46, 139, 255, 0.16)',
+  backgroundColor: 'rgba(185, 165, 138, 0.16)',
   borderWidth: 1,
-  borderColor: 'rgba(46, 139, 255, 0.4)',
+  borderColor: 'rgba(185, 165, 138, 0.4)',
 });
 
 const postAvatarText = (scale: number): TextStyle => ({
-  color: '#8FB8FF',
+  color: '#D3C3AC',
   fontSize: 17 * scale,
   fontWeight: '700',
 });
 
 const postAuthor = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15.5 * scale,
   fontWeight: '700',
 });
@@ -960,7 +892,7 @@ const postTime = (scale: number): TextStyle => ({
 });
 
 const postText = (scale: number): TextStyle => ({
-  color: '#DDE3F0',
+  color: '#DEE2D6',
   fontSize: 14.5 * scale,
   lineHeight: 21 * scale,
   marginTop: 12 * scale,
@@ -986,7 +918,7 @@ const recipeChipImage = (scale: number): ImageStyle => ({
 });
 
 const recipeChipName = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 14.5 * scale,
   fontWeight: '700',
 });
@@ -1036,7 +968,7 @@ const emptyFeedWrap = (scale: number): ViewStyle => ({
 });
 
 const emptyFeedTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 17 * scale,
   fontWeight: '700',
 });
@@ -1048,103 +980,8 @@ const emptyFeedSubtitle = (scale: number): TextStyle => ({
   lineHeight: 20 * scale,
 });
 
-const challengeCard = (scale: number): ViewStyle => ({
-  borderRadius: 20 * scale,
-  backgroundColor: NutriColors.card,
-  borderWidth: 1,
-  borderColor: NutriColors.borderMuted,
-  padding: 16 * scale,
-});
-
-const challengeTopRow = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 12 * scale,
-});
-
-const challengeIconWrap = (scale: number): ViewStyle => ({
-  width: 46 * scale,
-  height: 46 * scale,
-  borderRadius: 15 * scale,
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: 'rgba(255, 172, 56, 0.13)',
-});
-
-const challengeName = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
-  fontSize: 16 * scale,
-  fontWeight: '700',
-});
-
-const challengeParticipants = (scale: number): TextStyle => ({
-  color: NutriColors.textFaint,
-  fontSize: 12.5 * scale,
-  marginTop: 3,
-});
-
-const doneChip = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 6 * scale,
-  paddingHorizontal: 10 * scale,
-  paddingVertical: 6 * scale,
-  borderRadius: 10 * scale,
-  backgroundColor: 'rgba(0, 213, 138, 0.13)',
-});
-
-const doneChipText = (scale: number): TextStyle => ({
-  color: NutriColors.green,
-  fontSize: 12.5 * scale,
-  fontWeight: '700',
-});
-
-const joinChip = (scale: number): ViewStyle => ({
-  paddingHorizontal: 12 * scale,
-  paddingVertical: 8 * scale,
-  borderRadius: 10 * scale,
-  backgroundColor: 'rgba(183, 79, 245, 0.16)',
-  borderWidth: 1,
-  borderColor: 'rgba(183, 79, 245, 0.5)',
-});
-
-const joinChipText = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
-  fontSize: 13 * scale,
-  fontWeight: '700',
-});
-
-const challengeDescription = (scale: number): TextStyle => ({
-  color: NutriColors.textDim,
-  fontSize: 13.5 * scale,
-  lineHeight: 19 * scale,
-  marginTop: 12 * scale,
-});
-
-const progressTrack = (scale: number): ViewStyle => ({
-  height: 7 * scale,
-  borderRadius: 4 * scale,
-  backgroundColor: NutriColors.track,
-  marginTop: 14 * scale,
-  overflow: 'hidden',
-});
-
-const challengeMetaRow = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  marginTop: 10 * scale,
-  gap: 10 * scale,
-});
-
-const challengeMeta = (scale: number): TextStyle => ({
-  color: NutriColors.textFaint,
-  fontSize: 12.5 * scale,
-  fontWeight: '600',
-  flexShrink: 1,
-});
-
 const groupSectionTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 19 * scale,
   fontWeight: '700',
   marginTop: 8 * scale,
@@ -1167,33 +1004,14 @@ const groupAvatarWrap = (scale: number): ViewStyle => ({
   borderRadius: 15 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(46, 139, 255, 0.14)',
-});
-
-const groupNameRow = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 9 * scale,
+  backgroundColor: 'rgba(185, 165, 138, 0.14)',
 });
 
 const groupName = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 16 * scale,
   fontWeight: '700',
   flexShrink: 1,
-});
-
-const kindChip = (scale: number, kind: 'Friends' | 'Family'): ViewStyle => ({
-  paddingHorizontal: 9 * scale,
-  paddingVertical: 4 * scale,
-  borderRadius: 8 * scale,
-  backgroundColor: kind === 'Family' ? 'rgba(0, 215, 197, 0.13)' : 'rgba(46, 139, 255, 0.14)',
-});
-
-const kindChipText = (scale: number, kind: 'Friends' | 'Family'): TextStyle => ({
-  color: kind === 'Family' ? NutriColors.teal : '#8FB8FF',
-  fontSize: 11 * scale,
-  fontWeight: '700',
 });
 
 const groupMetaRow = (scale: number): ViewStyle => ({
@@ -1215,9 +1033,9 @@ const shareButton = (scale: number): ViewStyle => ({
   borderRadius: 13 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(183, 79, 245, 0.14)',
+  backgroundColor: 'rgba(168, 185, 154, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(183, 79, 245, 0.45)',
+  borderColor: 'rgba(168, 185, 154, 0.45)',
 });
 
 const createGroupButton = (scale: number): ViewStyle => ({
@@ -1229,12 +1047,12 @@ const createGroupButton = (scale: number): ViewStyle => ({
   borderRadius: 17 * scale,
   borderWidth: 1.6,
   borderStyle: 'dashed',
-  borderColor: 'rgba(183, 79, 245, 0.55)',
-  backgroundColor: 'rgba(183, 79, 245, 0.07)',
+  borderColor: 'rgba(168, 185, 154, 0.55)',
+  backgroundColor: 'rgba(168, 185, 154, 0.07)',
 });
 
 const createGroupText = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
+  color: '#C6D0BA',
   fontSize: 15.5 * scale,
   fontWeight: '700',
 });
@@ -1270,7 +1088,7 @@ const historyImagePlaceholder = (scale: number): ViewStyle => ({
 });
 
 const historyName = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1292,7 +1110,7 @@ const sheet = (scale: number): ViewStyle => ({
   borderTopWidth: 1.3,
   borderLeftWidth: 1.3,
   borderRightWidth: 1.3,
-  borderColor: 'rgba(22, 139, 255, 0.55)',
+  borderColor: 'rgba(168, 185, 154, 0.55)',
   borderTopLeftRadius: 26 * scale,
   borderTopRightRadius: 26 * scale,
   paddingHorizontal: 20 * scale,
@@ -1308,7 +1126,7 @@ const modalHeader = (scale: number): ViewStyle => ({
 });
 
 const sheetTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 19 * scale,
   fontWeight: '700',
 });
@@ -1328,7 +1146,7 @@ const sheetInput = (scale: number): TextStyle => ({
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 14 * scale,
   paddingVertical: 12 * scale,
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15 * scale,
 });
 
@@ -1342,7 +1160,7 @@ const kindOption = (active: boolean, scale: number): ViewStyle => ({
   alignItems: 'center',
   paddingVertical: 12 * scale,
   borderRadius: 13 * scale,
-  backgroundColor: active ? 'rgba(183, 79, 245, 0.18)' : NutriColors.input,
+  backgroundColor: active ? 'rgba(168, 185, 154, 0.18)' : NutriColors.input,
   borderWidth: 1.4,
   borderColor: active ? NutriColors.purple : NutriColors.borderMuted,
 });
@@ -1362,7 +1180,7 @@ const sheetButton = (scale: number): ViewStyle => ({
 });
 
 const sheetButtonText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#202521',
   fontSize: 16 * scale,
   fontWeight: '700',
 });
@@ -1382,7 +1200,7 @@ const shareRow = (scale: number): ViewStyle => ({
 });
 
 const shareRowText = (scale: number): TextStyle => ({
-  color: '#E9EDF8',
+  color: '#EBE8DE',
   fontSize: 15 * scale,
   fontWeight: '600',
   flex: 1,
@@ -1405,14 +1223,14 @@ const attachChip = (selected: boolean, scale: number): ViewStyle => ({
   paddingHorizontal: 14 * scale,
   paddingVertical: 10 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: selected ? 'rgba(183, 79, 245, 0.22)' : NutriColors.input,
+  backgroundColor: selected ? 'rgba(168, 185, 154, 0.22)' : NutriColors.input,
   borderWidth: 1,
   borderColor: selected ? NutriColors.purple : NutriColors.borderMuted,
   marginRight: 8 * scale,
 });
 
 const attachChipText = (selected: boolean, scale: number): TextStyle => ({
-  color: selected ? '#FFFFFF' : NutriColors.textDim,
+  color: selected ? '#F5F1E8' : NutriColors.textDim,
   fontSize: 13 * scale,
   fontWeight: selected ? '700' : '500',
   maxWidth: 160 * scale,
@@ -1435,13 +1253,13 @@ const commentPostPreview = (scale: number): ViewStyle => ({
 });
 
 const commentPostAuthor = (scale: number): TextStyle => ({
-  color: '#8FB8FF',
+  color: '#D3C3AC',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
 
 const commentPostText = (scale: number): TextStyle => ({
-  color: '#DDE3F0',
+  color: '#DEE2D6',
   fontSize: 13 * scale,
   marginTop: 3 * scale,
 });
@@ -1462,13 +1280,13 @@ const commentAvatar = (scale: number): ViewStyle => ({
   width: 34 * scale,
   height: 34 * scale,
   borderRadius: 17 * scale,
-  backgroundColor: 'rgba(183, 79, 245, 0.16)',
+  backgroundColor: 'rgba(168, 185, 154, 0.16)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const commentAvatarText = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
+  color: '#C6D0BA',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
@@ -1480,7 +1298,7 @@ const commentAuthorRow = (scale: number): ViewStyle => ({
 });
 
 const commentAuthor = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 13.5 * scale,
   fontWeight: '600',
 });
@@ -1491,7 +1309,7 @@ const commentDate = (scale: number): TextStyle => ({
 });
 
 const commentContent = (scale: number): TextStyle => ({
-  color: '#D7DCEA',
+  color: '#D6DACF',
   fontSize: 13 * scale,
   lineHeight: 18 * scale,
   marginTop: 2 * scale,
@@ -1524,7 +1342,7 @@ const addCommentInput = (scale: number): TextStyle => ({
   borderWidth: 1,
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 14 * scale,
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 14 * scale,
 });
 
@@ -1538,7 +1356,7 @@ const sendCommentBtn = (scale: number, disabled: boolean): ViewStyle => ({
 });
 
 const sendCommentBtnText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#202521',
   fontSize: 14 * scale,
   fontWeight: '700',
 });

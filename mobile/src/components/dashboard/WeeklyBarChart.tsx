@@ -27,9 +27,9 @@ export function WeeklyBarChart({ series, width, height, scale }: WeeklyBarChartP
     <Svg width={width} height={height}>
       <Defs>
         <LinearGradient id="weekly-bar" x1="0" y1="1" x2="0" y2="0">
-          <Stop offset="0" stopColor="#2E7CF6" />
-          <Stop offset="0.55" stopColor="#6D5BF8" />
-          <Stop offset="1" stopColor="#A05CFF" />
+          <Stop offset="0" stopColor="#5F6E58" />
+          <Stop offset="0.55" stopColor="#71816A" />
+          <Stop offset="1" stopColor="#A8B99A" />
         </LinearGradient>
       </Defs>
       {gridLines.map((value) => {
@@ -41,7 +41,7 @@ export function WeeklyBarChart({ series, width, height, scale }: WeeklyBarChartP
             y={y}
             width={plotWidth}
             height={1}
-            fill="#182B4B"
+            fill="#39443A"
           />
         );
       })}

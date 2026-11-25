@@ -112,7 +112,7 @@ export function AuthScreen() {
 
           <Pressable onPress={submit} disabled={busy} style={({ pressed }) => [pressed && { opacity: 0.85 }]}>
             <LinearGradient
-              colors={['#B74FF5', '#753AFF']}
+              colors={['#A8B99A', '#71816A']}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
               style={submitButton(scale)}>
@@ -158,13 +158,13 @@ const logoWrap = (scale: number): ViewStyle => ({
   borderRadius: 28 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(183, 79, 245, 0.14)',
+  backgroundColor: 'rgba(168, 185, 154, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(183, 79, 245, 0.4)',
+  borderColor: 'rgba(168, 185, 154, 0.4)',
 });
 
 const brand = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 40 * scale,
   fontWeight: '800',
   textAlign: 'center',
@@ -197,12 +197,12 @@ const input = (scale: number): TextStyle => ({
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 16 * scale,
   paddingVertical: 14 * scale,
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15.5 * scale,
 });
 
 const errorText = (scale: number): TextStyle => ({
-  color: '#FF6B81',
+  color: '#D08A7C',
   fontSize: 13.5 * scale,
   textAlign: 'center',
   marginTop: 4 * scale,
@@ -220,7 +220,7 @@ const submitButton = (scale: number): ViewStyle => ({
 });
 
 const submitText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#202521',
   fontSize: 17.5 * scale,
   fontWeight: '700',
 });

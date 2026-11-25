@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import {
+  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -19,6 +20,7 @@ import { NutriColors } from '@/constants/nutri';
 import { useAppFrame } from '@/hooks/use-app-frame';
 import {
   BookIcon,
+  CardIcon,
   CarbsIcon,
   CheckCircleIcon,
   CheckIcon,
@@ -28,7 +30,10 @@ import {
   FatIcon,
   FlameTileIcon,
   GearIcon,
+  InfoIcon,
+  MailIcon,
   ProteinIcon,
+  ShieldIcon,
   SparkleIcon,
   TrophyIcon,
   UsersIcon,
@@ -36,6 +41,14 @@ import {
 } from '@/components/icons';
 import { api, type Goals, type Recipe, type Subscription, type UserStats } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import {
+  PAYMENT_METHODS,
+  PAYMENT_REGION_LABELS,
+  paymentMethodById,
+  processPayment,
+  type PaymentRegion,
+} from '@/lib/payments';
+import { setPremiumUser } from '@/lib/scan-quota';
 
 const MENU_ROWS = [
   { label: 'Saved Recipes', key: 'recipes', icon: <BookIcon size={21} color={NutriColors.blue} /> },
@@ -44,6 +57,102 @@ const MENU_ROWS = [
 ];
 
 type Plan = 'monthly' | 'yearly';
+type InfoKey = 'help' | 'privacy' | 'about' | 'contact';
+
+const PLAN_PRICES: Record<Plan, string> = { monthly: '$9.99', yearly: '$79.99' };
+
+const SETTINGS_INFO_ROWS: { key: InfoKey; label: string; icon: React.ReactElement }[] = [
+  { key: 'help', label: 'Help Center', icon: <BookIcon size={20} color={NutriColors.blue} /> },
+  { key: 'privacy', label: 'Privacy Policy', icon: <ShieldIcon size={20} color={NutriColors.teal} /> },
+  { key: 'about', label: 'About', icon: <InfoIcon size={20} color={NutriColors.amber} /> },
+  { key: 'contact', label: 'Contact Us', icon: <MailIcon size={20} color={NutriColors.purple} /> },
+];
+
+const INFO_SHEETS: Record<InfoKey, { title: string; blocks: { heading?: string; body: string }[] }> = {
+  help: {
+    title: 'Help Center',
+    blocks: [
+      {
+        heading: 'How do I scan food?',
+        body: 'Open the Scan tab, point your camera at a dish or ingredients and tap the shutter. You can also upload a picture from Photos. Every account starts with 2 free scans — Premium unlocks unlimited scans.',
+      },
+      {
+        heading: 'How do scaled servings work?',
+        body: 'On any recipe, use the Scalable Servings stepper to cook for more or fewer people. Ingredients, groceries and nutrition recalculate automatically.',
+      },
+      {
+        heading: 'Where is my grocery list?',
+        body: 'After a scan, the recipe screen shows an Estimated Time card and a grocery list of 5–10 products to buy, with pack sizes.',
+      },
+      {
+        heading: 'How do I manage my subscription?',
+        body: 'Go to Profile → Subscription to upgrade, switch plans, or cancel. Canceling keeps Premium until the end of the current period.',
+      },
+      {
+        heading: 'Need more help?',
+        body: 'Reach us any time from Contact Us — we reply within 24 hours.',
+      },
+    ],
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    blocks: [
+      {
+        body: 'Your privacy matters. This policy explains what NutriAI collects and how it is used.',
+      },
+      {
+        heading: 'What we collect',
+        body: 'Your account name and email, the photos you choose to scan, ingredients you add, recipes you save, and the meals you log.',
+      },
+      {
+        heading: 'How we use it',
+        body: 'Scanned photos are sent to our AI service only to detect ingredients and generate your recipe. Your data is never sold or shared with advertisers.',
+      },
+      {
+        heading: 'Storage & security',
+        body: 'Data is stored on secured servers with encrypted transport. You can request a copy or deletion of your data at any time via Contact Us.',
+      },
+      {
+        heading: 'Children',
+        body: 'NutriAI is not directed at children under 13, and we do not knowingly collect their data.',
+      },
+    ],
+  },
+  about: {
+    title: 'About',
+    blocks: [
+      {
+        heading: 'RecPai 2.0 (NutriAI) — v1.0.0',
+        body: 'NutriAI turns any photo of food or ingredients into a practical home-cooked recipe with realistic nutrition, scalable servings and a ready-to-buy grocery list.',
+      },
+      {
+        heading: 'Under the hood',
+        body: 'AI recipe generation powered by Gemini 2.5 Flash with a resilient fallback engine, and a dual-mode backend (MongoDB + embedded store) so the app works everywhere.',
+      },
+      {
+        heading: 'Our promise',
+        body: 'Real food, honest numbers. Nutrition values are estimates to guide healthier choices, not medical advice.',
+      },
+    ],
+  },
+  contact: {
+    title: 'Contact Us',
+    blocks: [
+      {
+        heading: 'Support',
+        body: 'Questions, feedback or a bug to report? Email us and we will get back to you within 24 hours.',
+      },
+      {
+        heading: 'Email',
+        body: 'support@nutriai.app',
+      },
+      {
+        heading: 'Business & partnerships',
+        body: 'partners@nutriai.app',
+      },
+    ],
+  },
+};
 
 export default function ProfileScreen() {
   const { scale } = useAppFrame();
@@ -62,6 +171,9 @@ export default function ProfileScreen() {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [recipesModalVisible, setRecipesModalVisible] = useState(false);
   const [myRecipes, setMyRecipes] = useState<Recipe[]>([]);
+  const [infoVisible, setInfoVisible] = useState<InfoKey | null>(null);
+  const [paymentVisible, setPaymentVisible] = useState(false);
+  const [paymentMethodId, setPaymentMethodId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -109,14 +221,24 @@ export default function ProfileScreen() {
     }
   }
 
-  async function purchase() {
-    if (purchasing) return;
+  function openPaymentSheet() {
+    setPaymentMethodId(null);
+    setSubMessage('');
+    setPaymentVisible(true);
+  }
+
+  async function confirmPurchase() {
+    const method = paymentMethodById(paymentMethodId);
+    if (!method || purchasing) return;
     setPurchasing(true);
     setSubMessage('');
     try {
+      await processPayment(method);
       const payload = await api.purchase(plan);
+      await setPremiumUser(true);
       setSubscription(payload.subscription);
-      setSubMessage(`Successfully upgraded to NutriAI Premium (${plan} plan)!`);
+      setSubMessage(`Paid with ${method.label} — welcome to NutriAI Premium (${plan} plan)!`);
+      setPaymentVisible(false);
     } finally {
       setPurchasing(false);
     }
@@ -128,6 +250,7 @@ export default function ProfileScreen() {
     setSubMessage('');
     try {
       const payload = await api.cancelSubscription();
+      await setPremiumUser(false);
       setSubscription(payload.subscription);
       setSubMessage('Your subscription has been canceled. You have returned to the Free plan.');
     } catch {
@@ -141,7 +264,7 @@ export default function ProfileScreen() {
     if (key === 'recipes') {
       setRecipesModalVisible(true);
     } else if (key === 'groups') {
-      router.push({ pathname: '/community', params: { tab: 'groups' } });
+      router.push({ pathname: '/community', params: { tab: 'friends' } });
     } else if (key === 'points') {
       router.push('/streak');
     }
@@ -153,7 +276,7 @@ export default function ProfileScreen() {
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 150 * scale }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <View style={topRow(scale)}>
           <Pressable onPress={() => setSettingsVisible(true)} style={gearButton(scale)}>
             <GearIcon size={22 * scale} color={NutriColors.textDim} />
@@ -217,7 +340,7 @@ export default function ProfileScreen() {
 
         <View style={premiumCard(scale)}>
           <LinearGradient
-            colors={['#1A1033', '#241543']}
+            colors={['#2A322B', '#39443A']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={premiumGradient(scale)}>
@@ -267,17 +390,15 @@ export default function ProfileScreen() {
                 </View>
 
                 <LinearGradient
-                  colors={['#B74FF5', '#753AFF']}
+                  colors={['#A8B99A', '#71816A']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={upgradeButton(scale)}>
-                  <Pressable onPress={purchase} style={upgradePress}>
-                    <Text style={upgradeText(scale)}>
-                      {purchasing ? 'Processing…' : 'Upgrade to Premium'}
-                    </Text>
+                  <Pressable onPress={openPaymentSheet} style={upgradePress}>
+                    <Text style={upgradeText(scale)}>Upgrade to Premium</Text>
                   </Pressable>
                 </LinearGradient>
-                <Text style={restoreText(scale)}>Mock payment — no card required</Text>
+                <Text style={restoreText(scale)}>Cards, Apple Pay, Google Pay, PayPal, UPI &amp; more</Text>
               </>
             )}
           </LinearGradient>
@@ -374,6 +495,18 @@ export default function ProfileScreen() {
               <Text style={settingsItemValue(scale)}>Gemini 2.5 Flash + Resilient Fallback</Text>
             </View>
 
+            <Text style={settingsSectionLabel(scale)}>Information &amp; Support</Text>
+            {SETTINGS_INFO_ROWS.map((row) => (
+              <Pressable
+                key={row.key}
+                onPress={() => setInfoVisible(row.key)}
+                style={settingsLinkRow(scale)}>
+                <View style={settingsLinkIconWrap(scale)}>{row.icon}</View>
+                <Text style={settingsLinkLabel(scale)}>{row.label}</Text>
+                <ChevronRightIcon size={17 * scale} color={NutriColors.textFaint} />
+              </Pressable>
+            ))}
+
             <Pressable
               onPress={() => {
                 setSettingsVisible(false);
@@ -452,7 +585,7 @@ export default function ProfileScreen() {
                     }}
                     style={emptyRecipesBtn(scale)}>
                     <LinearGradient
-                      colors={['#B74FF5', '#753AFF']}
+                      colors={['#A8B99A', '#71816A']}
                       start={{ x: 0, y: 0.5 }}
                       end={{ x: 1, y: 0.5 }}
                       style={emptyRecipesGradient(scale)}>
@@ -460,8 +593,119 @@ export default function ProfileScreen() {
                     </LinearGradient>
                   </Pressable>
                 </View>
+               ) : null}
+             </ScrollView>
+           </View>
+         </View>
+       </Modal>
+
+      {/* Help / Privacy / About / Contact Sheet */}
+      <Modal
+        visible={infoVisible !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setInfoVisible(null)}>
+        <View style={modalBackdrop}>
+          <Pressable style={styles.modalDismiss} onPress={() => setInfoVisible(null)} />
+          <View style={[sheet(scale), { maxHeight: '82%' }]}>
+            <View style={settingsHeader(scale)}>
+              <Text style={sheetTitle(scale)}>
+                {infoVisible ? INFO_SHEETS[infoVisible].title : ''}
+              </Text>
+              <Pressable onPress={() => setInfoVisible(null)} style={modalCloseBtn(scale)}>
+                <CloseIcon size={20 * scale} />
+              </Pressable>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 460 * scale }}>
+              {infoVisible
+                ? INFO_SHEETS[infoVisible].blocks.map((block, index) => (
+                    <View key={`${infoVisible}-${index}`} style={infoBlock(scale)}>
+                      {block.heading ? (
+                        <Text style={infoHeading(scale)}>{block.heading}</Text>
+                      ) : null}
+                      <Text style={infoBody(scale)}>{block.body}</Text>
+                    </View>
+                  ))
+                : null}
+
+              {infoVisible === 'contact' ? (
+                <Pressable
+                  onPress={() => Linking.openURL('mailto:support@nutriai.app?subject=NutriAI%20Support')}
+                  style={contactMailBtn(scale)}>
+                  <MailIcon size={20 * scale} color="#FFFFFF" />
+                  <Text style={contactMailText(scale)}>Email Support</Text>
+                </Pressable>
               ) : null}
             </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Payment Method Sheet */}
+      <Modal
+        visible={paymentVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setPaymentVisible(false)}>
+        <View style={modalBackdrop}>
+          <Pressable style={styles.modalDismiss} onPress={() => setPaymentVisible(false)} />
+          <View style={[sheet(scale), { maxHeight: '86%' }]}>
+            <View style={settingsHeader(scale)}>
+              <View>
+                <Text style={sheetTitle(scale)}>Payment Method</Text>
+                <Text style={sheetSubtitle(scale)}>
+                  NutriAI Premium ({plan}) — {PLAN_PRICES[plan]}
+                </Text>
+              </View>
+              <Pressable onPress={() => setPaymentVisible(false)} style={modalCloseBtn(scale)}>
+                <CloseIcon size={20 * scale} />
+              </Pressable>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 400 * scale }}>
+              {(['international', 'national'] as PaymentRegion[]).map((region) => (
+                <View key={region}>
+                  <Text style={paySectionLabel(scale)}>{PAYMENT_REGION_LABELS[region]}</Text>
+                  {PAYMENT_METHODS.filter((method) => method.region === region).map((method) => {
+                    const selected = paymentMethodId === method.id;
+                    return (
+                      <Pressable
+                        key={method.id}
+                        onPress={() => setPaymentMethodId(method.id)}
+                        style={payMethodRow(selected, scale)}>
+                        <View style={payMethodIconWrap(selected, scale)}>
+                          <CardIcon size={18 * scale} color={selected ? '#F5F1E8' : NutriColors.textDim} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={payMethodLabel(scale, selected)}>{method.label}</Text>
+                          <Text style={payMethodDetail(scale)}>{method.detail}</Text>
+                        </View>
+                        <View style={payMethodCheck(selected, scale)}>
+                          {selected ? <CheckIcon size={12 * scale} color="#202521" /> : null}
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ))}
+            </ScrollView>
+
+            <Pressable
+              onPress={confirmPurchase}
+              disabled={!paymentMethodId || purchasing}
+              style={payButton(!!paymentMethodId && !purchasing, scale)}>
+              <Text style={payButtonText(scale)}>
+                {purchasing
+                  ? 'Processing…'
+                  : paymentMethodId
+                    ? `Pay ${PLAN_PRICES[plan]} with ${paymentMethodById(paymentMethodId)?.label}`
+                    : 'Select a payment method'}
+              </Text>
+            </Pressable>
+            <Text style={payNote(scale)}>
+              Payments are processed securely. Cancel anytime from your subscription settings.
+            </Text>
           </View>
         </View>
       </Modal>
@@ -538,7 +782,7 @@ function PlanCard({
       <Text style={planPrice(scale)}>{price}</Text>
       <Text style={planCaption(scale)}>{caption}</Text>
       <View style={planCheck(active, scale)}>
-        {active ? <CheckIcon size={12 * scale} color="#FFFFFF" /> : null}
+        {active ? <CheckIcon size={12 * scale} color="#202521" /> : null}
       </View>
     </Pressable>
   );
@@ -550,7 +794,7 @@ function StatDivider({ scale }: { scale: number }) {
 
 const modalBackdrop: ViewStyle = {
   flex: 1,
-  backgroundColor: 'rgba(1, 5, 15, 0.72)',
+  backgroundColor: 'rgba(16, 18, 16, 0.72)',
   justifyContent: 'flex-end',
 };
 
@@ -587,13 +831,13 @@ const logoutButton = (scale: number): ViewStyle => ({
   paddingHorizontal: 16 * scale,
   paddingVertical: 10 * scale,
   borderRadius: 14 * scale,
-  backgroundColor: 'rgba(255, 92, 122, 0.12)',
+  backgroundColor: 'rgba(201, 120, 106, 0.12)',
   borderWidth: 1,
-  borderColor: 'rgba(255, 92, 122, 0.35)',
+  borderColor: 'rgba(201, 120, 106, 0.35)',
 });
 
 const logoutText = (scale: number): TextStyle => ({
-  color: '#FF7A93',
+  color: '#D08A7C',
   fontSize: 13.5 * scale,
   fontWeight: '700',
 });
@@ -607,7 +851,7 @@ const avatar = (scale: number): ViewStyle => ({
   width: 106 * scale,
   height: 106 * scale,
   borderRadius: 53 * scale,
-  backgroundColor: 'rgba(183, 79, 245, 0.16)',
+  backgroundColor: 'rgba(168, 185, 154, 0.16)',
   borderWidth: 3 * scale,
   borderColor: NutriColors.purple,
   alignItems: 'center',
@@ -615,7 +859,7 @@ const avatar = (scale: number): ViewStyle => ({
 });
 
 const avatarText = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
+  color: '#C6D0BA',
   fontSize: 42 * scale,
   fontWeight: '800',
 });
@@ -627,7 +871,7 @@ const verifiedWrap = (scale: number): ViewStyle => ({
 });
 
 const name = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 24 * scale,
   fontWeight: '800',
   marginTop: 14 * scale,
@@ -660,7 +904,7 @@ const statCell: ViewStyle = {
 };
 
 const statValue = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 20 * scale,
   fontWeight: '800',
 });
@@ -687,7 +931,7 @@ const sectionHead = (scale: number): ViewStyle => ({
 });
 
 const sectionTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 20 * scale,
   fontWeight: '700',
 });
@@ -696,13 +940,13 @@ const editChip = (scale: number): ViewStyle => ({
   paddingHorizontal: 14 * scale,
   paddingVertical: 7 * scale,
   borderRadius: 11 * scale,
-  backgroundColor: 'rgba(183, 79, 245, 0.14)',
+  backgroundColor: 'rgba(168, 185, 154, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(183, 79, 245, 0.45)',
+  borderColor: 'rgba(168, 185, 154, 0.45)',
 });
 
 const editChipText = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
+  color: '#C6D0BA',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
@@ -725,7 +969,7 @@ const goalCard = (scale: number): ViewStyle => ({
 });
 
 const goalValue = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 17 * scale,
   fontWeight: '700',
   marginTop: 10 * scale,
@@ -756,13 +1000,13 @@ const premiumChip = (scale: number): ViewStyle => ({
   paddingHorizontal: 12 * scale,
   paddingVertical: 6 * scale,
   borderRadius: 10 * scale,
-  backgroundColor: 'rgba(255, 215, 107, 0.14)',
+  backgroundColor: 'rgba(201, 179, 147, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(255, 215, 107, 0.5)',
+  borderColor: 'rgba(201, 179, 147, 0.5)',
 });
 
 const premiumChipText = (scale: number): TextStyle => ({
-  color: '#FFD76B',
+  color: '#C9B393',
   fontSize: 12.5 * scale,
   fontWeight: '700',
 });
@@ -775,9 +1019,9 @@ const subBanner = (scale: number): ViewStyle => ({
   marginBottom: 12 * scale,
   padding: 12 * scale,
   borderRadius: 14 * scale,
-  backgroundColor: 'rgba(0, 213, 138, 0.12)',
+  backgroundColor: 'rgba(157, 187, 152, 0.12)',
   borderWidth: 1,
-  borderColor: 'rgba(0, 213, 138, 0.4)',
+  borderColor: 'rgba(157, 187, 152, 0.4)',
 });
 
 const subBannerText = (scale: number): TextStyle => ({
@@ -791,7 +1035,7 @@ const premiumCard = (scale: number): ViewStyle => ({
   marginHorizontal: 26 * scale,
   borderRadius: 22 * scale,
   borderWidth: 1,
-  borderColor: 'rgba(183, 79, 245, 0.5)',
+  borderColor: 'rgba(168, 185, 154, 0.5)',
   overflow: 'hidden',
 });
 
@@ -806,11 +1050,11 @@ const crownWrap = (scale: number): ViewStyle => ({
   borderRadius: 18 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(255, 215, 107, 0.14)',
+  backgroundColor: 'rgba(201, 179, 147, 0.14)',
 });
 
 const premiumTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 19 * scale,
   fontWeight: '700',
   marginTop: 12 * scale,
@@ -825,7 +1069,7 @@ const premiumBody = (scale: number): TextStyle => ({
 });
 
 const premiumActiveText = (scale: number): TextStyle => ({
-  color: '#FFD76B',
+  color: '#C9B393',
   fontSize: 13.5 * scale,
   lineHeight: 20 * scale,
   textAlign: 'center',
@@ -843,7 +1087,7 @@ const cancelButton = (scale: number): ViewStyle => ({
 });
 
 const cancelButtonText = (scale: number): TextStyle => ({
-  color: '#E2E8F0',
+  color: '#DEE2D6',
   fontSize: 13.5 * scale,
   fontWeight: '600',
 });
@@ -860,7 +1104,7 @@ const planCard = (active: boolean, scale: number): ViewStyle => ({
   alignItems: 'center',
   paddingVertical: 16 * scale,
   borderRadius: 16 * scale,
-  backgroundColor: active ? 'rgba(183, 79, 245, 0.14)' : 'rgba(2, 8, 23, 0.45)',
+  backgroundColor: active ? 'rgba(168, 185, 154, 0.14)' : 'rgba(27, 31, 27, 0.45)',
   borderWidth: 1.5,
   borderColor: active ? NutriColors.purple : NutriColors.borderMuted,
 });
@@ -875,7 +1119,7 @@ const planBadge = (scale: number): ViewStyle => ({
 });
 
 const planBadgeText = (scale: number): TextStyle => ({
-  color: '#241505',
+  color: '#202521',
   fontSize: 10 * scale,
   fontWeight: '800',
 });
@@ -887,7 +1131,7 @@ const planName = (scale: number): TextStyle => ({
 });
 
 const planPrice = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 20 * scale,
   fontWeight: '800',
   marginTop: 7 * scale,
@@ -928,7 +1172,7 @@ const upgradePress: ViewStyle = {
 };
 
 const upgradeText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#202521',
   fontSize: 16.5 * scale,
   fontWeight: '700',
 });
@@ -969,7 +1213,7 @@ const menuIconWrap = (scale: number): ViewStyle => ({
 });
 
 const menuLabel = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15.5 * scale,
   fontWeight: '600',
   flex: 1,
@@ -1001,7 +1245,7 @@ const sheet = (scale: number): ViewStyle => ({
   borderTopWidth: 1.3,
   borderLeftWidth: 1.3,
   borderRightWidth: 1.3,
-  borderColor: 'rgba(183, 79, 245, 0.45)',
+  borderColor: 'rgba(168, 185, 154, 0.45)',
   borderTopLeftRadius: 26 * scale,
   borderTopRightRadius: 26 * scale,
   paddingHorizontal: 22 * scale,
@@ -1010,7 +1254,7 @@ const sheet = (scale: number): ViewStyle => ({
 });
 
 const sheetTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 20 * scale,
   fontWeight: '700',
 });
@@ -1030,7 +1274,7 @@ const sheetInput = (scale: number): TextStyle => ({
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 16 * scale,
   paddingVertical: 13 * scale,
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15.5 * scale,
 });
 
@@ -1044,7 +1288,7 @@ const sheetButton = (scale: number): ViewStyle => ({
 });
 
 const sheetButtonText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#202521',
   fontSize: 16 * scale,
   fontWeight: '700',
 });
@@ -1071,7 +1315,7 @@ const settingsItemLabel = (scale: number): TextStyle => ({
 });
 
 const settingsItemValue = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 14 * scale,
   fontWeight: '600',
   maxWidth: 200 * scale,
@@ -1084,13 +1328,13 @@ const settingsLogoutBtn = (scale: number): ViewStyle => ({
   borderRadius: 14 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(255, 92, 122, 0.16)',
+  backgroundColor: 'rgba(201, 120, 106, 0.16)',
   borderWidth: 1,
-  borderColor: 'rgba(255, 92, 122, 0.4)',
+  borderColor: 'rgba(201, 120, 106, 0.4)',
 });
 
 const settingsLogoutText = (scale: number): TextStyle => ({
-  color: '#FF7A93',
+  color: '#D08A7C',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1129,13 +1373,13 @@ const recipeHistoryThumb = (scale: number): ImageStyle => ({
 });
 
 const recipeHistoryPlaceholder = (scale: number): ViewStyle => ({
-  backgroundColor: 'rgba(183, 79, 245, 0.15)',
+  backgroundColor: 'rgba(168, 185, 154, 0.15)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const recipeHistoryTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1147,7 +1391,7 @@ const recipeHistoryMeta = (scale: number): TextStyle => ({
 });
 
 const recipeHistoryKcal = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
+  color: '#C6D0BA',
   fontSize: 14 * scale,
   fontWeight: '700',
   marginLeft: 8 * scale,
@@ -1161,7 +1405,7 @@ const emptyRecipesWrap = (scale: number): ViewStyle => ({
 });
 
 const emptyRecipesTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 17 * scale,
   fontWeight: '700',
   marginTop: 12 * scale,
@@ -1189,7 +1433,153 @@ const emptyRecipesGradient = (scale: number): ViewStyle => ({
 });
 
 const emptyRecipesBtnText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15 * scale,
   fontWeight: '700',
+});
+
+const settingsSectionLabel = (scale: number): TextStyle => ({
+  color: NutriColors.textFaint,
+  fontSize: 12.5 * scale,
+  fontWeight: '700',
+  letterSpacing: 0.6,
+  textTransform: 'uppercase',
+  marginTop: 18 * scale,
+  marginBottom: 6 * scale,
+});
+
+const settingsLinkRow = (scale: number): ViewStyle => ({
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 12 * scale,
+  paddingVertical: 11 * scale,
+});
+
+const settingsLinkIconWrap = (scale: number): ViewStyle => ({
+  width: 36 * scale,
+  height: 36 * scale,
+  borderRadius: 11 * scale,
+  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  alignItems: 'center',
+  justifyContent: 'center',
+});
+
+const settingsLinkLabel = (scale: number): TextStyle => ({
+  color: '#F5F1E8',
+  fontSize: 15 * scale,
+  fontWeight: '600',
+  flex: 1,
+});
+
+const infoBlock = (scale: number): ViewStyle => ({
+  marginBottom: 16 * scale,
+});
+
+const infoHeading = (scale: number): TextStyle => ({
+  color: '#F5F1E8',
+  fontSize: 15 * scale,
+  fontWeight: '700',
+  marginBottom: 4 * scale,
+});
+
+const infoBody = (scale: number): TextStyle => ({
+  color: NutriColors.textDim,
+  fontSize: 13.5 * scale,
+  lineHeight: 20 * scale,
+});
+
+const contactMailBtn = (scale: number): ViewStyle => ({
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 9 * scale,
+  height: 50 * scale,
+  borderRadius: 15 * scale,
+  backgroundColor: NutriColors.purple,
+  marginTop: 8 * scale,
+  marginBottom: 20 * scale,
+});
+
+const contactMailText = (scale: number): TextStyle => ({
+  color: '#202521',
+  fontSize: 15 * scale,
+  fontWeight: '700',
+});
+
+const paySectionLabel = (scale: number): TextStyle => ({
+  color: NutriColors.textFaint,
+  fontSize: 12.5 * scale,
+  fontWeight: '700',
+  letterSpacing: 0.6,
+  textTransform: 'uppercase',
+  marginTop: 14 * scale,
+  marginBottom: 8 * scale,
+});
+
+const payMethodRow = (selected: boolean, scale: number): ViewStyle => ({
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 12 * scale,
+  padding: 12 * scale,
+  borderRadius: 15 * scale,
+  backgroundColor: selected ? 'rgba(168, 185, 154, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+  borderWidth: 1.3,
+  borderColor: selected ? NutriColors.purple : NutriColors.borderMuted,
+  marginBottom: 8 * scale,
+});
+
+const payMethodIconWrap = (selected: boolean, scale: number): ViewStyle => ({
+  width: 36 * scale,
+  height: 36 * scale,
+  borderRadius: 11 * scale,
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: selected ? 'rgba(168, 185, 154, 0.25)' : 'rgba(255, 255, 255, 0.05)',
+});
+
+const payMethodLabel = (scale: number, selected: boolean): TextStyle => ({
+  color: selected ? '#F5F1E8' : '#EBE8DE',
+  fontSize: 14.5 * scale,
+  fontWeight: selected ? '700' : '600',
+});
+
+const payMethodDetail = (scale: number): TextStyle => ({
+  color: NutriColors.textFaint,
+  fontSize: 12 * scale,
+  marginTop: 2 * scale,
+});
+
+const payMethodCheck = (selected: boolean, scale: number): ViewStyle => ({
+  width: 20 * scale,
+  height: 20 * scale,
+  borderRadius: 10 * scale,
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderWidth: 1.5,
+  borderColor: selected ? NutriColors.purple : NutriColors.borderMuted,
+  backgroundColor: selected ? NutriColors.purple : 'transparent',
+});
+
+const payButton = (enabled: boolean, scale: number): ViewStyle => ({
+  height: 54 * scale,
+  borderRadius: 16 * scale,
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginTop: 16 * scale,
+  backgroundColor: enabled ? NutriColors.purple : 'rgba(255, 255, 255, 0.06)',
+});
+
+const payButtonText = (scale: number): TextStyle => ({
+  color: '#202521',
+  fontSize: 15.5 * scale,
+  fontWeight: '700',
+});
+
+const payNote = (scale: number): TextStyle => ({
+  color: NutriColors.textFaint,
+  fontSize: 12 * scale,
+  textAlign: 'center',
+  lineHeight: 17 * scale,
+  marginTop: 10 * scale,
+  marginBottom: 8 * scale,
 });

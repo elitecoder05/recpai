@@ -51,20 +51,20 @@ export function DateSelector({ date, onChange }: DateSelectorProps) {
           onPress={() => stepDay(-1)}
           hitSlop={8}
           style={({ pressed }) => [arrowStepButton(scale), pressed && styles.pressed]}>
-          <ChevronLeftIcon size={18 * scale} color="#BAC7DB" />
+          <ChevronLeftIcon size={18 * scale} color="#A8B0A0" />
         </Pressable>
         <Pressable
           onPress={() => setPickerVisible(true)}
           style={({ pressed }) => [selector(scale), pressed && styles.pressed]}>
           <CalendarIcon size={20 * scale} />
           <Text style={label(scale)}>{formatLabel(date, today)}</Text>
-          <ChevronRightIcon size={16 * scale} color="#C9D2E4" />
+          <ChevronRightIcon size={16 * scale} color="#A8B0A0" />
         </Pressable>
         <Pressable
           onPress={() => stepDay(1)}
           hitSlop={8}
           style={({ pressed }) => [arrowStepButton(scale), pressed && styles.pressed]}>
-          <ChevronRightIcon size={18 * scale} color="#BAC7DB" />
+          <ChevronRightIcon size={18 * scale} color="#A8B0A0" />
         </Pressable>
       </View>
       <DatePickerModal
@@ -181,7 +181,7 @@ function arrowStepButton(scale: number): ViewStyle {
     borderRadius: 15 * scale,
     backgroundColor: NutriColors.card,
     borderWidth: 1.3,
-    borderColor: 'rgba(22, 139, 255, 0.45)',
+    borderColor: 'rgba(168, 185, 154, 0.45)',
     alignItems: 'center',
     justifyContent: 'center',
   };
@@ -196,7 +196,7 @@ function selector(scale: number): ViewStyle {
     borderRadius: 15 * scale,
     backgroundColor: NutriColors.card,
     borderWidth: 1.3,
-    borderColor: 'rgba(22, 139, 255, 0.55)',
+    borderColor: 'rgba(168, 185, 154, 0.55)',
     paddingHorizontal: 16 * scale,
     marginHorizontal: 8 * scale,
   };
@@ -205,7 +205,7 @@ function selector(scale: number): ViewStyle {
 function label(scale: number): TextStyle {
   return {
     flex: 1,
-    color: '#F2F5FC',
+    color: '#F0EFE6',
     fontSize: 17 * scale,
     fontWeight: '600',
     marginLeft: 13 * scale,
@@ -218,7 +218,7 @@ function sheet(scale: number): ViewStyle {
     borderTopWidth: 1.3,
     borderLeftWidth: 1.3,
     borderRightWidth: 1.3,
-    borderColor: 'rgba(22, 139, 255, 0.55)',
+    borderColor: 'rgba(168, 185, 154, 0.55)',
     borderTopLeftRadius: 26 * scale,
     borderTopRightRadius: 26 * scale,
     paddingHorizontal: 18 * scale,
@@ -238,7 +238,7 @@ function sheetHeader(scale: number): ViewStyle {
 
 function monthArrow(scale: number): TextStyle {
   return {
-    color: '#FFFFFF',
+    color: '#F5F1E8',
     fontSize: 26 * scale,
     fontWeight: '600',
     paddingHorizontal: 10 * scale,
@@ -247,7 +247,7 @@ function monthArrow(scale: number): TextStyle {
 
 function monthTitle(scale: number): TextStyle {
   return {
-    color: '#FFFFFF',
+    color: '#F5F1E8',
     fontSize: 16.5 * scale,
     fontWeight: '700',
   };
@@ -296,7 +296,7 @@ function daySelected(scale: number): ViewStyle {
 
 function dayText(scale: number): TextStyle {
   return {
-    color: '#DDE4F2',
+    color: '#DEE2D6',
     fontSize: 14 * scale,
     fontWeight: '500',
   };
@@ -325,7 +325,7 @@ const styles = {
   pressed: { opacity: 0.85 } as ViewStyle,
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(1, 5, 15, 0.72)',
+    backgroundColor: 'rgba(16, 18, 16, 0.72)',
     justifyContent: 'flex-end',
   } as ViewStyle,
   dismissArea: {

@@ -34,6 +34,8 @@ const recipeSchema = {
     },
     groceries: {
       type: 'ARRAY',
+      minItems: 5,
+      maxItems: 10,
       items: {
         type: 'OBJECT',
         properties: {
@@ -688,7 +690,7 @@ Rules:
 - If the photo shows raw meat, poultry, fish, or another specific protein, the recipe must use that protein — never substitute an unrelated ingredient such as paneer or tofu.
 - detectedItem and detectedItems must describe what is really in the photo.
 - Ingredients must have realistic quantities for ${servings} servings.
-- groceries is the shopping list: what to buy and how much, in pack sizes people actually buy (e.g. "500 g", "1 pc", "1 small bottle").
+- groceries is the shopping list: what to buy and how much, in pack sizes people actually buy (e.g. "500 g", "1 pc", "1 small bottle"). It must contain between 5 and 10 products (add staple items like oil, salt, or spices when needed to reach 5).
 - steps must be clear numbered cooking instructions with timings.
 - nutrition must be a realistic per-serving estimate.
 - prepTimeMinutes is total time from prep to plate.

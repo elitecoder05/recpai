@@ -9,18 +9,18 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#202521',
+    background: '#F5F1E8',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E8E1D5',
+    textSecondary: '#6B6F62',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F5F1E8',
+    background: '#202521',
+    backgroundElement: '#2C332D',
+    backgroundSelected: '#39443A',
+    textSecondary: '#A8B39E',
   },
 } as const;
 
@@ -63,3 +63,40 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+/**
+ * App palette ("Soft Beige" RecpAI brand theme).
+ * Brand colours: Warm Ivory #F5F1E8, Deep Charcoal #202521, Muted Olive #71816A,
+ * Soft Sand #B9A58A, Pure White #FFFFFF.
+ * `NutriColors` in constants/nutri.ts aliases these tokens so every screen
+ * picks them up centrally.
+ */
+export const theme = {
+  palette: {
+    bg: '#202521',
+    navy: '#1B1F1B',
+    card: '#2C332D',
+    input: '#39443A',
+    borderPrimary: '#A8B99A',
+    borderMuted: '#526052',
+    divider: '#3A443A',
+    primary: '#A8B99A',
+    primaryDeep: '#71816A',
+    blue: '#B9A58A',
+    teal: '#8FA47F',
+    green: '#9DBB98',
+    amber: '#C9B393',
+    text: '#F5F1E8',
+    textDim: '#C2C8B9',
+    textFaint: '#8E9889',
+    track: '#39443A',
+  },
+  gradients: {
+    primary: ['#A8B99A', '#71816A'],
+    banner: ['#71816A', '#A8B99A'],
+    ring: ['#71816A', '#C6D0BA'],
+    success: ['#9DBB98', '#6E8A69'],
+  },
+} as const;
+
+export type AppTheme = typeof theme;

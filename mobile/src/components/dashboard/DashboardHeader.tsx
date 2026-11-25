@@ -39,7 +39,7 @@ const styles = {
 
 function greetingStyle(scale: number): TextStyle {
   return {
-    color: '#E8ECF7',
+    color: '#E7E5DA',
     fontSize: 20 * scale,
     fontWeight: '400',
     lineHeight: 26 * scale,
@@ -48,7 +48,7 @@ function greetingStyle(scale: number): TextStyle {
 
 function nameStyle(scale: number): TextStyle {
   return {
-    color: '#FFFFFF',
+    color: '#F5F1E8',
     fontSize: 40 * scale,
     fontWeight: '700',
     lineHeight: 48 * scale,
@@ -60,9 +60,9 @@ function avatar(scale: number): ImageStyle & ViewStyle {
     width: 62 * scale,
     height: 62 * scale,
     borderRadius: 31 * scale,
-    backgroundColor: 'rgba(183, 79, 245, 0.2)',
+    backgroundColor: 'rgba(168, 185, 154, 0.2)',
     borderWidth: 1.5,
-    borderColor: 'rgba(183, 79, 245, 0.55)',
+    borderColor: 'rgba(168, 185, 154, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   };
@@ -70,7 +70,7 @@ function avatar(scale: number): ImageStyle & ViewStyle {
 
 function avatarInitial(scale: number): TextStyle {
   return {
-    color: '#D9A8FF',
+    color: '#C6D0BA',
     fontSize: 26 * scale,
     fontWeight: '700',
   };

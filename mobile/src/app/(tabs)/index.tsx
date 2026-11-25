@@ -37,7 +37,6 @@ import {
   PlusIcon,
   ProteinIcon,
   ScanNavIcon,
-  SparkleIcon,
   UtensilsIcon,
 } from '@/components/icons';
 
@@ -105,7 +104,7 @@ export default function DashboardScreen() {
         consumed: today.calories,
         target: targets.calories,
         unit: 'kcal',
-        ringColors: ['#B74FF5', '#753AFF'],
+        ringColors: ['#A8B99A', '#71816A'],
       },
       protein: {
         key: 'protein',
@@ -113,7 +112,7 @@ export default function DashboardScreen() {
         consumed: today.protein,
         target: targets.protein,
         unit: 'g',
-        ringColors: ['#00D58A', '#00D7C5'],
+        ringColors: ['#9DBB98', '#71816A'],
       },
       carbs: {
         key: 'carbs',
@@ -121,7 +120,7 @@ export default function DashboardScreen() {
         consumed: today.carbs,
         target: targets.carbs,
         unit: 'g',
-        ringColors: ['#00D7C5', '#38E5FF'],
+        ringColors: ['#B9A58A', '#D3C3AC'],
       },
       fats: {
         key: 'fats',
@@ -129,7 +128,7 @@ export default function DashboardScreen() {
         consumed: today.fat,
         target: targets.fat,
         unit: 'g',
-        ringColors: ['#FFAC38', '#FFC46B'],
+        ringColors: ['#C9B393', '#E3D5BE'],
       },
     };
   }, [summary]);
@@ -182,11 +181,11 @@ export default function DashboardScreen() {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={quickBoxesRow(scale)}>
-          <View style={quickBox(scale, '#8B5CF6')}>
+          <View style={quickBox(scale, '#A8B99A')}>
             <LinearGradient
-              colors={['rgba(139, 92, 246, 0.25)', 'rgba(109, 40, 217, 0.1)']}
+              colors={['rgba(168, 185, 154, 0.25)', 'rgba(113, 129, 106, 0.1)']}
               style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(183, 79, 245, 0.25)')}>
+              <View style={quickBoxIconWrap(scale, 'rgba(168, 185, 154, 0.25)')}>
                 <FlameTileIcon size={20 * scale} />
               </View>
               <Text style={quickBoxLabel(scale)}>Remaining</Text>
@@ -195,11 +194,11 @@ export default function DashboardScreen() {
             </LinearGradient>
           </View>
 
-          <View style={quickBox(scale, '#00D58A')}>
+          <View style={quickBox(scale, '#9DBB98')}>
             <LinearGradient
-              colors={['rgba(0, 213, 138, 0.22)', 'rgba(0, 180, 110, 0.08)']}
+              colors={['rgba(157, 187, 152, 0.22)', 'rgba(110, 138, 105, 0.08)']}
               style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(0, 213, 138, 0.2)')}>
+              <View style={quickBoxIconWrap(scale, 'rgba(157, 187, 152, 0.2)')}>
                 <ProteinIcon size={20 * scale} />
               </View>
               <Text style={quickBoxLabel(scale)}>Protein Goal</Text>
@@ -210,12 +209,12 @@ export default function DashboardScreen() {
             </LinearGradient>
           </View>
 
-          <View style={quickBox(scale, '#2E8BFF')}>
+          <View style={quickBox(scale, '#B9A58A')}>
             <LinearGradient
-              colors={['rgba(46, 139, 255, 0.22)', 'rgba(30, 90, 200, 0.08)']}
+              colors={['rgba(185, 165, 138, 0.22)', 'rgba(140, 120, 95, 0.08)']}
               style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(46, 139, 255, 0.2)')}>
-                <UtensilsIcon size={18 * scale} color="#7DB5FF" />
+              <View style={quickBoxIconWrap(scale, 'rgba(185, 165, 138, 0.2)')}>
+                <UtensilsIcon size={18 * scale} color="#D3C3AC" />
               </View>
               <Text style={quickBoxLabel(scale)}>Daily Intake</Text>
               <Text style={quickBoxValue(scale)}>{calPercent}%</Text>
@@ -293,14 +292,14 @@ export default function DashboardScreen() {
                         {meal.servings} {meal.servings === 1 ? 'serving' : 'servings'} • {meal.calories} kcal
                       </Text>
                       <View style={macroTagRow(scale)}>
-                        <View style={macroTag(scale, '#00D58A')}>
-                          <Text style={macroTagText(scale, '#00D58A')}>{meal.protein}g P</Text>
+                        <View style={macroTag(scale, '#9DBB98')}>
+                          <Text style={macroTagText(scale, '#9DBB98')}>{meal.protein}g P</Text>
                         </View>
-                        <View style={macroTag(scale, '#00D7C5')}>
-                          <Text style={macroTagText(scale, '#00D7C5')}>{meal.carbs}g C</Text>
+                        <View style={macroTag(scale, '#B9A58A')}>
+                          <Text style={macroTagText(scale, '#B9A58A')}>{meal.carbs}g C</Text>
                         </View>
-                        <View style={macroTag(scale, '#FFAC38')}>
-                          <Text style={macroTagText(scale, '#FFAC38')}>{meal.fat}g F</Text>
+                        <View style={macroTag(scale, '#C9B393')}>
+                          <Text style={macroTagText(scale, '#C9B393')}>{meal.fat}g F</Text>
                         </View>
                       </View>
                     </View>
@@ -310,7 +309,7 @@ export default function DashboardScreen() {
             ) : (
               <Pressable onPress={() => router.push('/scan')} style={emptyMealsCard(scale)}>
                 <LinearGradient
-                  colors={['rgba(139, 92, 246, 0.15)', 'rgba(30, 41, 59, 0.6)']}
+                  colors={['rgba(168, 185, 154, 0.15)', 'rgba(44, 51, 45, 0.6)']}
                   style={emptyMealsGradient(scale)}>
                   <View style={emptyMealsIconWrap(scale)}>
                     <ScanNavIcon size={26 * scale} color={NutriColors.purple} />
@@ -325,26 +324,6 @@ export default function DashboardScreen() {
                 </LinearGradient>
               </Pressable>
             )}
-
-            {/* Quick AI Scan Prompt Card */}
-            <Pressable onPress={() => router.push('/scan')} style={aiScanCard(scale)}>
-              <LinearGradient
-                colors={['#8F3BF3', '#B74FF5']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={aiScanGradient(scale)}>
-                <SparkleIcon size={24 * scale} color="#FFD76B" />
-                <View style={styles.aiScanText}>
-                  <Text style={aiScanTitle(scale)}>Scan Ingredients &amp; Cook</Text>
-                  <Text style={aiScanSubtitle(scale)}>
-                    PhonePe-style instant food camera scan + recipes for your dietary goals.
-                  </Text>
-                </View>
-                <View style={aiScanButton(scale)}>
-                  <Text style={aiScanButtonText(scale)}>Scan Food</Text>
-                </View>
-              </LinearGradient>
-            </Pressable>
           </>
         )}
       </ScrollView>
@@ -361,7 +340,7 @@ const styles = {
     flex: 1,
   } as ViewStyle,
   content: (scale: number): ViewStyle => ({
-    paddingBottom: 150 * scale,
+    paddingBottom: 200 * scale,
     flexGrow: 1,
   }),
   loaderWrap: (scale: number): ViewStyle => ({
@@ -374,9 +353,6 @@ const styles = {
     padding: 12,
   } as ViewStyle,
   emptyMealsText: {
-    flex: 1,
-  } as ViewStyle,
-  aiScanText: {
     flex: 1,
   } as ViewStyle,
 };
@@ -440,7 +416,7 @@ const quickBoxLabel = (scale: number): TextStyle => ({
 });
 
 const quickBoxValue = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 22 * scale,
   fontWeight: '700',
   marginTop: 4 * scale,
@@ -462,7 +438,7 @@ const mealsSectionHeader = (scale: number): ViewStyle => ({
 });
 
 const mealsSectionTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 20 * scale,
   fontWeight: '700',
 });
@@ -480,13 +456,13 @@ const scanShortcut = (scale: number): ViewStyle => ({
   paddingHorizontal: 14 * scale,
   paddingVertical: 7 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: 'rgba(183, 79, 245, 0.16)',
+  backgroundColor: 'rgba(168, 185, 154, 0.16)',
   borderWidth: 1,
-  borderColor: 'rgba(183, 79, 245, 0.5)',
+  borderColor: 'rgba(168, 185, 154, 0.5)',
 });
 
 const scanShortcutText = (scale: number): TextStyle => ({
-  color: '#D9A8FF',
+  color: '#C6D0BA',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
@@ -510,17 +486,17 @@ const mealCard = (scale: number): ViewStyle => ({
 const mealCardImage = (scale: number): ImageStyle => ({
   width: '100%',
   height: 110 * scale,
-  backgroundColor: '#1E293B',
+  backgroundColor: '#39443A',
 });
 
 const mealCardPlaceholder = (scale: number): ViewStyle => ({
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(183, 79, 245, 0.12)',
+  backgroundColor: 'rgba(168, 185, 154, 0.12)',
 });
 
 const mealCardTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -573,11 +549,11 @@ const emptyMealsIconWrap = (scale: number): ViewStyle => ({
   borderRadius: 15 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(183, 79, 245, 0.2)',
+  backgroundColor: 'rgba(168, 185, 154, 0.2)',
 });
 
 const emptyMealsTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15.5 * scale,
   fontWeight: '700',
 });
@@ -589,42 +565,3 @@ const emptyMealsSubtitle = (scale: number): TextStyle => ({
   marginTop: 3 * scale,
 });
 
-const aiScanCard = (scale: number): ViewStyle => ({
-  marginHorizontal: 26 * scale,
-  marginTop: 20 * scale,
-  borderRadius: 20 * scale,
-  overflow: 'hidden',
-});
-
-const aiScanGradient = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 14 * scale,
-  padding: 18 * scale,
-});
-
-const aiScanTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
-  fontSize: 16 * scale,
-  fontWeight: '700',
-});
-
-const aiScanSubtitle = (scale: number): TextStyle => ({
-  color: 'rgba(255, 255, 255, 0.85)',
-  fontSize: 12.5 * scale,
-  lineHeight: 18 * scale,
-  marginTop: 3 * scale,
-});
-
-const aiScanButton = (scale: number): ViewStyle => ({
-  paddingHorizontal: 12 * scale,
-  paddingVertical: 8 * scale,
-  borderRadius: 12 * scale,
-  backgroundColor: '#FFFFFF',
-});
-
-const aiScanButtonText = (scale: number): TextStyle => ({
-  color: '#6D28D9',
-  fontSize: 12.5 * scale,
-  fontWeight: '800',
-});

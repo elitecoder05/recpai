@@ -1,21 +1,30 @@
+import { theme } from '@/constants/theme';
+
+/**
+ * Legacy alias kept so existing call sites keep working. Values come from the
+ * central app theme in constants/theme.ts.
+ *
+ * Key names are historical: `purple` is the primary olive accent and `violet`
+ * its deep gradient partner in the current theme.
+ */
 export const NutriColors = {
-  bg: '#020817',
-  navy: '#061226',
-  card: '#0A192E',
-  input: '#0C1B32',
-  borderBlue: '#168BFF',
-  borderMuted: '#17385D',
-  divider: '#152C4C',
-  purple: '#B74FF5',
-  violet: '#753AFF',
-  blue: '#2E8BFF',
-  teal: '#00D7C5',
-  green: '#00D58A',
-  amber: '#FFAC38',
-  text: '#F5F6FC',
-  textDim: '#ABB5CA',
-  textFaint: '#7E88A0',
-  track: '#13233C',
+  bg: theme.palette.bg,
+  navy: theme.palette.navy,
+  card: theme.palette.card,
+  input: theme.palette.input,
+  borderBlue: theme.palette.borderPrimary,
+  borderMuted: theme.palette.borderMuted,
+  divider: theme.palette.divider,
+  purple: theme.palette.primary,
+  violet: theme.palette.primaryDeep,
+  blue: theme.palette.blue,
+  teal: theme.palette.teal,
+  green: theme.palette.green,
+  amber: theme.palette.amber,
+  text: theme.palette.text,
+  textDim: theme.palette.textDim,
+  textFaint: theme.palette.textFaint,
+  track: theme.palette.track,
 } as const;
 
 export const REFERENCE_WIDTH = 512;

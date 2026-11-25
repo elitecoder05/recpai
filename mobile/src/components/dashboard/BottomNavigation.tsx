@@ -23,7 +23,7 @@ export function BottomNav({ children, style, ...rest }: BottomNavProps) {
       style={[
         style,
         bar(scale),
-        { marginBottom: Math.max(30 * scale, insets.bottom + 10 * scale) },
+        { bottom: Math.max(30 * scale, insets.bottom + 10 * scale) },
       ]}>
       <View style={items}>{children}</View>
     </View>
@@ -37,7 +37,7 @@ type NavItemProps = TabTriggerSlotProps & {
 
 export function NavItem({ icon, label, isFocused, ...props }: NavItemProps) {
   const { scale } = useAppFrame();
-  const color = isFocused ? NutriColors.purple : '#9AA3B8';
+  const color = isFocused ? NutriColors.purple : '#9AA294';
 
   return (
     <Pressable
@@ -51,12 +51,15 @@ export function NavItem({ icon, label, isFocused, ...props }: NavItemProps) {
 
 function bar(scale: number): ViewStyle {
   return {
+    position: 'absolute',
+    left: 0,
+    right: 0,
     marginHorizontal: 10 * scale,
     height: 105 * scale,
     borderRadius: 27 * scale,
-    backgroundColor: 'rgba(9, 22, 44, 0.98)',
+    backgroundColor: 'rgba(32, 37, 33, 0.98)',
     borderWidth: 1.3,
-    borderColor: 'rgba(22, 139, 255, 0.55)',
+    borderColor: 'rgba(168, 185, 154, 0.55)',
     shadowColor: NutriColors.borderBlue,
     shadowOpacity: 0.4,
     shadowRadius: 14,
@@ -81,7 +84,7 @@ const item: ViewStyle = {
 
 function labelStyle(scale: number): TextStyle {
   return {
-    color: '#9AA3B8',
+    color: '#9AA294',
     fontSize: 12.5 * scale,
     fontWeight: '500',
     marginTop: 5 * scale,

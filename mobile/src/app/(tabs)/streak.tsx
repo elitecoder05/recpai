@@ -19,12 +19,66 @@ import {
 } from '@/components/icons';
 import { api, type StreakPayload } from '@/lib/api';
 
+type RewardCycle = 'weekly' | 'monthly';
+
+type RewardItem = {
+  key: string;
+  title: string;
+  requirement: string;
+  reward: string;
+};
+
+/** Exact reward values are still being finalized — treat as placeholders. */
+const REWARD_CATALOG: Record<RewardCycle, RewardItem[]> = {
+  weekly: [
+    {
+      key: 'week-consistency',
+      title: 'Weekly Consistency',
+      requirement: 'Cook or log a meal 5 days this week',
+      reward: '+150 bonus points',
+    },
+    {
+      key: 'week-weekend',
+      title: 'Weekend Warrior',
+      requirement: 'Log a meal on both Saturday and Sunday',
+      reward: 'Exclusive “Weekend Warrior” badge',
+    },
+    {
+      key: 'week-top-scanner',
+      title: 'Top Scanner',
+      requirement: 'Most food scans among your Friends & Family this week',
+      reward: '1 week of Premium',
+    },
+  ],
+  monthly: [
+    {
+      key: 'month-master',
+      title: 'Month Master',
+      requirement: 'Keep a 30-day cooking streak this month',
+      reward: '1 month of Premium free',
+    },
+    {
+      key: 'month-protein',
+      title: 'Protein Pro',
+      requirement: 'Hit your daily protein goal 20 days this month',
+      reward: '+500 bonus points',
+    },
+    {
+      key: 'month-allrounder',
+      title: 'Monthly All-Rounder',
+      requirement: 'Stay within calories & macros on 15 days',
+      reward: 'Exclusive chef recipe collection',
+    },
+  ],
+};
+
 export default function StreakScreen() {
   const { scale } = useAppFrame();
   const [data, setData] = useState<StreakPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [claimingDays, setClaimingDays] = useState<number | null>(null);
   const [claimSuccessMessage, setClaimSuccessMessage] = useState<string | null>(null);
+  const [rewardCycle, setRewardCycle] = useState<RewardCycle>('weekly');
 
   const fetchStreak = useCallback(() => {
     let active = true;
@@ -89,7 +143,7 @@ export default function StreakScreen() {
       <StatusBar style="light" />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 150 * scale }}>
+        contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <Text style={title(scale)}>Your Streak</Text>
         <Text style={subtitle(scale)}>Consistency builds results!</Text>
 
@@ -99,7 +153,7 @@ export default function StreakScreen() {
             strokeWidth={15 * scale}
             trackColor={NutriColors.track}
             lineCap="round"
-            segments={[{ colors: ['#8F3BF3', '#C366FF'], startDeg: 40, sweepDeg: 280 }]}>
+            segments={[{ colors: ['#71816A', '#C6D0BA'], startDeg: 40, sweepDeg: 280 }]}>
             <FlameIcon size={46 * scale} />
             <Text style={ringValue(scale)}>{streakStats.currentStreak}</Text>
             <Text style={ringLabel(scale)}>Day Streak</Text>
@@ -111,7 +165,7 @@ export default function StreakScreen() {
             <View key={entry.day} style={weekItem}>
               <View style={weekCircle(entry, scale)}>
                 {entry.done ? (
-                  <CheckIcon size={18 * scale} color="#FFFFFF" />
+                  <CheckIcon size={18 * scale} color="#202521" />
                 ) : entry.isToday ? (
                   <StarIcon size={18 * scale} color={NutriColors.purple} />
                 ) : null}
@@ -166,7 +220,7 @@ export default function StreakScreen() {
                   {milestone.status === 'in-progress' ? (
                     <View style={progressTrack(scale)}>
                       <LinearGradient
-                        colors={['#B74FF5', '#753AFF']}
+                        colors={['#A8B99A', '#71816A']}
                         start={{ x: 0, y: 0.5 }}
                         end={{ x: 1, y: 0.5 }}
                         style={progressFill(milestoneProgress)}
@@ -186,7 +240,7 @@ export default function StreakScreen() {
                     disabled={claimingDays === milestone.days}
                     style={claimRewardButton(scale)}>
                     <LinearGradient
-                      colors={['#00D58A', '#00B876']}
+                      colors={['#9DBB98', '#6E8A69']}
                       style={claimRewardGradient(scale)}>
                       <Text style={claimRewardText(scale)}>
                         {claimingDays === milestone.days ? '…' : 'Claim'}
@@ -204,6 +258,48 @@ export default function StreakScreen() {
             </View>
           );
         })}
+        </View>
+
+        <Text style={sectionTitle(scale)}>Rewards</Text>
+        <View style={rewardCycleWrap(scale)}>
+          {(['weekly', 'monthly'] as RewardCycle[]).map((cycle) => (
+            <Pressable
+              key={cycle}
+              onPress={() => setRewardCycle(cycle)}
+              style={rewardCycleBtn(rewardCycle === cycle, scale)}>
+              <Text
+                style={[
+                  rewardCycleText(scale),
+                  rewardCycle === cycle && styles.rewardCycleTextActive,
+                ]}>
+                {cycle === 'weekly' ? 'Weekly' : 'Monthly'}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text style={rewardCycleHint(scale)}>
+          Exact reward values are being finalized — earn them automatically once live.
+        </Text>
+        <View style={rewardList(scale)}>
+          {REWARD_CATALOG[rewardCycle].map((reward) => (
+            <View key={reward.key} style={[card(scale), rewardCard(scale)]}>
+              <View style={rewardIconWrap(scale)}>
+                {rewardCycle === 'weekly' ? (
+                  <StarIcon size={22 * scale} color={NutriColors.amber} />
+                ) : (
+                  <TrophyIcon size={22 * scale} color={NutriColors.amber} />
+                )}
+              </View>
+              <View style={styles.rewardText}>
+                <Text style={rewardTitle(scale)}>{reward.title}</Text>
+                <Text style={rewardRequirement(scale)}>{reward.requirement}</Text>
+                <Text style={rewardValue(scale)}>{reward.reward}</Text>
+              </View>
+              <View style={rewardSoonChip(scale)}>
+                <Text style={rewardSoonText(scale)}>Soon</Text>
+              </View>
+            </View>
+          ))}
         </View>
 
         <Text style={sectionTitle(scale)}>Streak Stats</Text>
@@ -265,6 +361,12 @@ const styles = {
   milestoneText: {
     flex: 1,
   } as ViewStyle,
+  rewardCycleTextActive: {
+    color: '#F5F1E8',
+  } as TextStyle,
+  rewardText: {
+    flex: 1,
+  } as ViewStyle,
 };
 
 const loaderStyle: ViewStyle = {
@@ -273,7 +375,7 @@ const loaderStyle: ViewStyle = {
 };
 
 const title = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 34 * scale,
   fontWeight: '700',
   marginTop: 18 * scale,
@@ -293,7 +395,7 @@ const ringWrapStyle = (scale: number): ViewStyle => ({
 });
 
 const ringValue = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 58 * scale,
   fontWeight: '700',
   lineHeight: 62 * scale,
@@ -326,10 +428,10 @@ const weekCircle = (
   borderRadius: 20 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: entry.done ? '#8B5CF6' : 'transparent',
+  backgroundColor: entry.done ? '#A8B99A' : 'transparent',
   borderWidth: 1.6,
   borderColor: entry.done
-    ? '#8B5CF6'
+    ? '#A8B99A'
     : entry.isToday
       ? NutriColors.purple
       : NutriColors.track,
@@ -358,7 +460,7 @@ const keepUpCard = (scale: number): ViewStyle => ({
 });
 
 const keepUpTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 17 * scale,
   fontWeight: '700',
 });
@@ -371,7 +473,7 @@ const keepUpBody = (scale: number): TextStyle => ({
 });
 
 const sectionTitle = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 20 * scale,
   fontWeight: '700',
   marginTop: 30 * scale,
@@ -399,14 +501,14 @@ const milestoneIcon = (status: string, scale: number): ViewStyle => ({
   justifyContent: 'center',
   backgroundColor:
     status === 'completed'
-      ? 'rgba(0, 213, 138, 0.14)'
+      ? 'rgba(157, 187, 152, 0.14)'
       : status === 'in-progress'
-        ? 'rgba(183, 79, 245, 0.16)'
+        ? 'rgba(168, 185, 154, 0.16)'
         : NutriColors.track,
 });
 
 const milestoneName = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 16 * scale,
   fontWeight: '700',
 });
@@ -442,7 +544,7 @@ const statsCard = (scale: number): ViewStyle => ({
   marginTop: 16 * scale,
   paddingHorizontal: 18 * scale,
   paddingVertical: 6 * scale,
-  marginBottom: 150 * scale,
+  marginBottom: 200 * scale,
 });
 
 const statRow = (scale: number): ViewStyle => ({
@@ -459,7 +561,7 @@ const statLabel = (scale: number): TextStyle => ({
 });
 
 const statValue = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#F5F1E8',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -476,8 +578,8 @@ const claimBanner = (scale: number): ViewStyle => ({
   marginHorizontal: 26 * scale,
   marginTop: 14 * scale,
   padding: 14 * scale,
-  backgroundColor: 'rgba(0, 213, 138, 0.12)',
-  borderColor: 'rgba(0, 213, 138, 0.45)',
+  backgroundColor: 'rgba(157, 187, 152, 0.12)',
+  borderColor: 'rgba(157, 187, 152, 0.45)',
 });
 
 const claimBannerText = (scale: number): TextStyle => ({
@@ -494,7 +596,7 @@ const claimedBadge = (scale: number): ViewStyle => ({
   paddingHorizontal: 10 * scale,
   paddingVertical: 5 * scale,
   borderRadius: 10 * scale,
-  backgroundColor: 'rgba(0, 213, 138, 0.14)',
+  backgroundColor: 'rgba(157, 187, 152, 0.14)',
 });
 
 const claimedBadgeText = (scale: number): TextStyle => ({
@@ -517,8 +619,97 @@ const claimRewardGradient = (scale: number): ViewStyle => ({
 });
 
 const claimRewardText = (scale: number): TextStyle => ({
-  color: '#FFFFFF',
+  color: '#202521',
   fontSize: 13 * scale,
+  fontWeight: '700',
+});
+
+const rewardCycleWrap = (scale: number): ViewStyle => ({
+  flexDirection: 'row',
+  gap: 8 * scale,
+  marginTop: 16 * scale,
+  paddingHorizontal: 26 * scale,
+});
+
+const rewardCycleBtn = (active: boolean, scale: number): ViewStyle => ({
+  flex: 1,
+  alignItems: 'center',
+  paddingVertical: 10 * scale,
+  borderRadius: 12 * scale,
+  backgroundColor: active ? 'rgba(168, 185, 154, 0.16)' : NutriColors.card,
+  borderWidth: 1.2,
+  borderColor: active ? NutriColors.purple : NutriColors.borderMuted,
+});
+
+const rewardCycleText = (scale: number): TextStyle => ({
+  color: NutriColors.textDim,
+  fontSize: 14 * scale,
+  fontWeight: '700',
+});
+
+const rewardCycleHint = (scale: number): TextStyle => ({
+  color: NutriColors.textFaint,
+  fontSize: 12 * scale,
+  lineHeight: 17 * scale,
+  marginTop: 10 * scale,
+  paddingHorizontal: 26 * scale,
+});
+
+const rewardList = (scale: number): ViewStyle => ({
+  gap: 12 * scale,
+  marginTop: 14 * scale,
+  paddingHorizontal: 26 * scale,
+  marginBottom: 150 * scale,
+});
+
+const rewardCard = (scale: number): ViewStyle => ({
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 14 * scale,
+  padding: 16 * scale,
+});
+
+const rewardIconWrap = (scale: number): ViewStyle => ({
+  width: 44 * scale,
+  height: 44 * scale,
+  borderRadius: 14 * scale,
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: 'rgba(201, 179, 147, 0.14)',
+});
+
+const rewardTitle = (scale: number): TextStyle => ({
+  color: '#F5F1E8',
+  fontSize: 15.5 * scale,
+  fontWeight: '700',
+});
+
+const rewardRequirement = (scale: number): TextStyle => ({
+  color: NutriColors.textDim,
+  fontSize: 12.5 * scale,
+  lineHeight: 17 * scale,
+  marginTop: 2 * scale,
+});
+
+const rewardValue = (scale: number): TextStyle => ({
+  color: '#C6D0BA',
+  fontSize: 12.5 * scale,
+  fontWeight: '700',
+  marginTop: 4 * scale,
+});
+
+const rewardSoonChip = (scale: number): ViewStyle => ({
+  paddingHorizontal: 10 * scale,
+  paddingVertical: 5 * scale,
+  borderRadius: 9 * scale,
+  backgroundColor: 'rgba(201, 179, 147, 0.14)',
+  borderWidth: 1,
+  borderColor: 'rgba(201, 179, 147, 0.4)',
+});
+
+const rewardSoonText = (scale: number): TextStyle => ({
+  color: NutriColors.amber,
+  fontSize: 11 * scale,
   fontWeight: '700',
 });
 

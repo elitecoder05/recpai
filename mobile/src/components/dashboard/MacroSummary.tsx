@@ -66,14 +66,14 @@ function separator(scale: number): ViewStyle {
   return {
     width: 1,
     height: 64 * scale,
-    backgroundColor: '#132A48',
+    backgroundColor: '#39443A',
     marginTop: 5 * scale,
   };
 }
 
 function percentText(scale: number): TextStyle {
   return {
-    color: '#FFFFFF',
+    color: '#F5F1E8',
     fontSize: 16 * scale,
     fontWeight: '600',
   };
@@ -81,7 +81,7 @@ function percentText(scale: number): TextStyle {
 
 function name(scale: number): TextStyle {
   return {
-    color: '#FFFFFF',
+    color: '#F5F1E8',
     fontSize: 16.5 * scale,
     fontWeight: '600',
     marginTop: 22 * scale,
@@ -90,7 +90,7 @@ function name(scale: number): TextStyle {
 
 function quantity(scale: number): TextStyle {
   return {
-    color: '#FFFFFF',
+    color: '#F5F1E8',
     fontSize: 15 * scale,
     fontWeight: '600',
     marginTop: 4 * scale,

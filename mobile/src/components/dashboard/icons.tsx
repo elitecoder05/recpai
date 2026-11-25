@@ -5,9 +5,9 @@ export function FlameIcon({ size }: { size: number }) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Defs>
         <LinearGradient id="flameGrad" x1="7" y1="3" x2="17" y2="22" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#D07BFF" />
-          <Stop offset="0.55" stopColor="#A64BFF" />
-          <Stop offset="1" stopColor="#7A2BF0" />
+          <Stop offset="0" stopColor="#DCE2D2" />
+          <Stop offset="0.55" stopColor="#A8B99A" />
+          <Stop offset="1" stopColor="#71816A" />
         </LinearGradient>
       </Defs>
       <Path
