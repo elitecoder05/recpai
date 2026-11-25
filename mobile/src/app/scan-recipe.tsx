@@ -180,12 +180,6 @@ export default function ScanRecipeScreen() {
               <CheckCircleIcon size={16 * scale} circleColor={NutriColors.green} />
               <Text style={aiChipText(scale)}>AI Detected</Text>
             </View>
-            <View style={aiChip(scale)}>
-              <SparkleIcon size={14 * scale} color={NutriColors.purple} />
-              <Text style={aiChipText(scale)}>
-                Confidence: {Math.round((recipe.scanConfidence ?? 0) * 100)}%
-              </Text>
-            </View>
           </View>
 
           <Text style={name(scale)}>{recipe.title}</Text>

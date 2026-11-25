@@ -136,11 +136,6 @@ export default function ScanOptionsScreen() {
                 <Text style={detectedName(scale)} numberOfLines={2}>
                   {items.length > 0 ? items.slice(0, 4).join(', ') : 'Add ingredients or let AI detect them'}
                 </Text>
-                {assessment || scanFlow.detectedConfidence ? (
-                  <Text style={detectedConfidence(scale)}>
-                    Confidence: {Math.round(((assessment?.confidence ?? scanFlow.detectedConfidence) ?? 0.95) * 100)}%
-                  </Text>
-                ) : null}
               </>
             )}
           </View>
@@ -338,12 +333,6 @@ const detectedName = (scale: number): TextStyle => ({
   color: '#F5F1E8',
   fontSize: 16 * scale,
   fontWeight: '700',
-});
-
-const detectedConfidence = (scale: number): TextStyle => ({
-  color: NutriColors.textDim,
-  fontSize: 12 * scale,
-  marginTop: 4 * scale,
 });
 
 const sectionLabel = (scale: number): TextStyle => ({
