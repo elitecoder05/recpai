@@ -198,7 +198,7 @@ export default function ScanScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style={granted ? 'light' : 'dark'} />
       <View style={styles.cameraArea}>
         {granted ? (
           <CameraView
@@ -209,7 +209,7 @@ export default function ScanScreen() {
           />
         ) : (
           <View style={styles.permissionBody}>
-            <UtensilsIcon size={54 * scale} color={NutriColors.purple} />
+            <UtensilsIcon size={54 * scale} color={NutriColors.primaryDeep} />
             <Text style={permissionTitle(scale)}>Camera access needed</Text>
             <Text style={permissionBody(scale)}>
               Allow camera access to scan your food and get instant recipes.
@@ -228,11 +228,11 @@ export default function ScanScreen() {
         {granted ? (
           <>
             <LinearGradient
-              colors={['rgba(32, 37, 33, 0.85)', 'transparent']}
+              colors={['rgba(39, 34, 30, 0.85)', 'transparent']}
               style={topFade(scale)}
             />
             <LinearGradient
-              colors={['transparent', 'rgba(32, 37, 33, 0.95)']}
+              colors={['transparent', 'rgba(39, 34, 30, 0.95)']}
               style={bottomFade(scale)}
             />
           </>
@@ -282,13 +282,13 @@ export default function ScanScreen() {
                 <Text style={gallerySubtitle(scale)}>Select a sample dish or upload your own</Text>
               </View>
               <Pressable onPress={() => setGalleryVisible(false)} style={galleryCloseBtn(scale)}>
-                <CloseIcon size={20 * scale} />
+                <CloseIcon size={20 * scale} color="#27221E" />
               </Pressable>
             </View>
 
             {Platform.OS === 'web' ? (
               <Pressable onPress={pickWebImage} style={uploadBox(scale)}>
-                <UploadPicIcon size={24 * scale} color={NutriColors.purple} />
+                <UploadPicIcon size={24 * scale} color={NutriColors.primaryDeep} />
                 <Text style={uploadBoxText(scale)}>Upload image from your device</Text>
               </Pressable>
             ) : null}
@@ -312,7 +312,7 @@ export default function ScanScreen() {
                       {sample.description}
                     </Text>
                     <View style={sampleCuisineChip(scale)}>
-                      <SparkleIcon size={12 * scale} color="#C6D0BA" />
+                      <SparkleIcon size={12 * scale} color="#C49B69" />
                       <Text style={sampleCuisineText(scale)}>{sample.cuisine} cuisine</Text>
                     </View>
                   </View>
@@ -333,7 +333,7 @@ export default function ScanScreen() {
           <Pressable style={styles.modalDismiss} onPress={() => setUpsellVisible(false)} />
           <View style={upsellSheet(scale)}>
             <View style={upsellIconWrap(scale)}>
-              <UploadPicIcon size={30 * scale} color={NutriColors.purple} />
+              <UploadPicIcon size={30 * scale} color={NutriColors.primaryDeep} />
             </View>
             <Text style={upsellTitle(scale)}>Free scans used up</Text>
             <Text style={upsellBody(scale)}>
@@ -347,7 +347,7 @@ export default function ScanScreen() {
               }}
               style={upsellButton(scale)}>
               <LinearGradient
-                colors={['#A8B99A', '#71816A']}
+                colors={['#D6B28C', '#986B49']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={upsellButtonGradient(scale)}>
@@ -366,14 +366,14 @@ export default function ScanScreen() {
 
 const modalBackdrop: ViewStyle = {
   flex: 1,
-  backgroundColor: 'rgba(16, 18, 16, 0.76)',
+  backgroundColor: 'rgba(39, 34, 30, 0.6)',
   justifyContent: 'flex-end',
 };
 
 const styles = {
   root: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: NutriColors.bg,
   } as ViewStyle,
   cameraArea: {
     flex: 1,
@@ -429,13 +429,13 @@ const sideButton = (scale: number): ViewStyle => ({
   width: 76 * scale,
   paddingVertical: 12 * scale,
   borderRadius: 16 * scale,
-  backgroundColor: 'rgba(32, 37, 33, 0.65)',
+  backgroundColor: 'rgba(39, 34, 30, 0.65)',
   borderWidth: 1,
   borderColor: 'rgba(255, 255, 255, 0.14)',
 });
 
 const sideLabel = (scale: number): TextStyle => ({
-  color: '#D6DACF',
+  color: '#F7EBDD',
   fontSize: 12.5 * scale,
   fontWeight: '600',
 });
@@ -474,7 +474,7 @@ const hintTitle = (scale: number): TextStyle => ({
 });
 
 const hintBody = (scale: number): TextStyle => ({
-  color: NutriColors.textDim,
+  color: 'rgba(247, 235, 221, 0.85)',
   fontSize: 13.5 * scale,
   textAlign: 'center',
   lineHeight: 20 * scale,
@@ -482,7 +482,7 @@ const hintBody = (scale: number): TextStyle => ({
 });
 
 const permissionTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 22 * scale,
   fontWeight: '700',
 });
@@ -499,11 +499,11 @@ const permissionButton = (scale: number): ViewStyle => ({
   paddingHorizontal: 26 * scale,
   paddingVertical: 14 * scale,
   borderRadius: 16 * scale,
-  backgroundColor: NutriColors.purple,
+  backgroundColor: NutriColors.primary,
 });
 
 const permissionButtonText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -515,13 +515,13 @@ const permissionSecondary = (scale: number): ViewStyle => ({
 });
 
 const permissionSecondaryText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 14 * scale,
   fontWeight: '600',
 });
 
 const gallerySheet = (scale: number): ViewStyle => ({
-  backgroundColor: '#2C332D',
+  backgroundColor: '#F7EBDD',
   borderTopLeftRadius: 28 * scale,
   borderTopRightRadius: 28 * scale,
   paddingHorizontal: 22 * scale,
@@ -539,7 +539,7 @@ const galleryHeader = (scale: number): ViewStyle => ({
 });
 
 const galleryTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 19 * scale,
   fontWeight: '700',
 });
@@ -554,7 +554,7 @@ const galleryCloseBtn = (scale: number): ViewStyle => ({
   width: 36 * scale,
   height: 36 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  backgroundColor: 'rgba(39, 34, 30, 0.07)',
   alignItems: 'center',
   justifyContent: 'center',
 });
@@ -566,14 +566,14 @@ const uploadBox = (scale: number): ViewStyle => ({
   gap: 10 * scale,
   paddingVertical: 14 * scale,
   borderRadius: 16 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.12)',
+  backgroundColor: 'rgba(201, 155, 112, 0.12)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.35)',
+  borderColor: 'rgba(201, 155, 112, 0.35)',
   marginBottom: 16 * scale,
 });
 
 const uploadBoxText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 14 * scale,
   fontWeight: '600',
 });
@@ -605,11 +605,11 @@ const sampleImage = (scale: number): ImageStyle => ({
   width: 68 * scale,
   height: 68 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  backgroundColor: 'rgba(39, 34, 30, 0.06)',
 });
 
 const sampleName = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -629,7 +629,7 @@ const sampleCuisineChip = (scale: number): ViewStyle => ({
 });
 
 const sampleCuisineText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 11.5 * scale,
   fontWeight: '600',
 });
@@ -640,7 +640,7 @@ const upsellSheet = (scale: number): ViewStyle => ({
   borderTopWidth: 1.3,
   borderLeftWidth: 1.3,
   borderRightWidth: 1.3,
-  borderColor: 'rgba(168, 185, 154, 0.45)',
+  borderColor: 'rgba(201, 155, 112, 0.45)',
   borderTopLeftRadius: 26 * scale,
   borderTopRightRadius: 26 * scale,
   paddingHorizontal: 24 * scale,
@@ -654,11 +654,11 @@ const upsellIconWrap = (scale: number): ViewStyle => ({
   borderRadius: 19 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(168, 185, 154, 0.16)',
+  backgroundColor: 'rgba(201, 155, 112, 0.16)',
 });
 
 const upsellTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '700',
   marginTop: 14 * scale,
@@ -687,7 +687,7 @@ const upsellButtonGradient = (scale: number): ViewStyle => ({
 });
 
 const upsellButtonText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 16 * scale,
   fontWeight: '700',
 });

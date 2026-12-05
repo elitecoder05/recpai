@@ -1,9 +1,9 @@
 import { DailyLog } from '../models/DailyLog.js';
 
 export const MILESTONES = [
-  { days: 7, name: 'Week Warrior', reward: 'Consistency badge + 200 pts' },
-  { days: 30, name: 'Month Master', reward: '1 month of Premium free' },
-  { days: 60, name: 'Two-Month Legend', reward: 'Exclusive avatar + 1000 pts' },
+  { days: 14, name: 'Fortnight Warrior', reward: 'Consistency badge + 200 pts' },
+  { days: 45, name: '45-Day Master', reward: '1 month of Premium free' },
+  { days: 90, name: 'Three-Month Legend', reward: 'Exclusive avatar + 1000 pts' },
 ];
 
 export function todayDateString(offsetDays = 0) {

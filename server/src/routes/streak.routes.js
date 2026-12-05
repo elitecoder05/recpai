@@ -42,10 +42,10 @@ router.post('/claim', requireAuth, async (req, res) => {
   user.claimedMilestones.push(milestone.days);
 
   let rewardMessage = '';
-  if (milestone.days === 7) {
+  if (milestone.days === 14) {
     user.points = (user.points || 0) + 200;
-    rewardMessage = 'Claimed 200 points and Week Warrior badge!';
-  } else if (milestone.days === 30) {
+    rewardMessage = 'Claimed 200 points and Fortnight Warrior badge!';
+  } else if (milestone.days === 45) {
     const renewsAt = new Date();
     renewsAt.setDate(renewsAt.getDate() + 30);
     user.subscription = {
@@ -55,9 +55,9 @@ router.post('/claim', requireAuth, async (req, res) => {
     };
     user.points = (user.points || 0) + 500;
     rewardMessage = 'Unlocked 1 month of Free Premium and 500 points!';
-  } else if (milestone.days === 60) {
+  } else if (milestone.days === 90) {
     user.points = (user.points || 0) + 1000;
-    rewardMessage = 'Claimed 1,000 points and Two-Month Legend exclusive avatar!';
+    rewardMessage = 'Claimed 1,000 points and Three-Month Legend exclusive avatar!';
   }
 
   await user.save();

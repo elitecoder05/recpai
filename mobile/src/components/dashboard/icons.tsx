@@ -5,9 +5,9 @@ export function FlameIcon({ size }: { size: number }) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Defs>
         <LinearGradient id="flameGrad" x1="7" y1="3" x2="17" y2="22" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#DCE2D2" />
-          <Stop offset="0.55" stopColor="#A8B99A" />
-          <Stop offset="1" stopColor="#71816A" />
+          <Stop offset="0" stopColor="#E8D3B9" />
+          <Stop offset="0.55" stopColor="#C99B70" />
+          <Stop offset="1" stopColor="#986B49" />
         </LinearGradient>
       </Defs>
       <Path
@@ -18,7 +18,7 @@ export function FlameIcon({ size }: { size: number }) {
   );
 }
 
-export function CalendarIcon({ size, color = '#FFFFFF' }: { size: number; color?: string }) {
+export function CalendarIcon({ size, color = '#27221E' }: { size: number; color?: string }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 22 22" fill="none">
       <Rect

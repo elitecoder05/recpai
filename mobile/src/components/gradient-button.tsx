@@ -23,7 +23,7 @@ export function GradientButton({ label, onPress, disabled, style }: GradientButt
         pressed && { opacity: 0.85 },
       ]}>
       <LinearGradient
-        colors={disabled ? ['#39443A', '#39443A'] : ['#A8B99A', '#71816A']}
+        colors={disabled ? ['#E4D2B8', '#E4D2B8'] : ['#D6B28C', '#986B49']}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={{
@@ -32,11 +32,11 @@ export function GradientButton({ label, onPress, disabled, style }: GradientButt
           alignItems: 'center',
           justifyContent: 'center',
           borderWidth: 1,
-          borderColor: disabled ? 'rgba(168, 185, 154, 0.25)' : 'rgba(255, 255, 255, 0.22)',
+          borderColor: disabled ? 'rgba(201, 155, 112, 0.25)' : 'rgba(152, 107, 73, 0.35)',
         }}>
         <Text
           style={{
-            color: disabled ? '#8E9889' : '#202521',
+            color: disabled ? '#A18E7C' : '#27221E',
             fontSize: 18 * scale,
             fontWeight: '700',
           }}>

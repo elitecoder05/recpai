@@ -202,7 +202,7 @@ export default function CommunityScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 200 * scale }}>
@@ -219,7 +219,7 @@ export default function CommunityScreen() {
                 style={segmentButton(active, scale)}>
                 {active ? (
                   <LinearGradient
-                    colors={['#A8B99A', '#71816A']}
+                    colors={['#D6B28C', '#986B49']}
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
                     style={segmentGradient(scale)}
@@ -235,7 +235,7 @@ export default function CommunityScreen() {
 
         {loading ? (
           <View style={loaderWrap(scale)}>
-            <ActivityIndicator size="large" color={NutriColors.purple} />
+            <ActivityIndicator size="large" color={NutriColors.primaryDeep} />
           </View>
         ) : (
           <View style={listWrap(scale)}>
@@ -248,7 +248,7 @@ export default function CommunityScreen() {
                 {activeFilter ? (
                   <Pressable onPress={() => setFilterGroup(null)} style={clearFilterChip(scale)}>
                     <Text style={clearFilterText(scale)}>Clear filter (show all)</Text>
-                    <CloseIcon size={12 * scale} color="#C6D0BA" />
+                    <CloseIcon size={12 * scale} color="#986B49" />
                   </Pressable>
                 ) : (
                   <Text style={feedSectionSub(scale)}>
@@ -265,11 +265,11 @@ export default function CommunityScreen() {
                 }}
                 style={createPostButton(scale)}>
                 <LinearGradient
-                  colors={['#A8B99A', '#71816A']}
+                  colors={['#D6B28C', '#986B49']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={createPostGradient(scale)}>
-                  <PlusIcon size={16 * scale} color="#202521" />
+                  <PlusIcon size={16 * scale} color="#27221E" />
                   <Text style={createPostButtonText(scale)}>Share</Text>
                 </LinearGradient>
               </Pressable>
@@ -302,7 +302,7 @@ export default function CommunityScreen() {
                     setShareGroup(group);
                   }}
                   style={shareButton(scale)}>
-                  <ShareIcon size={16 * scale} color="#C6D0BA" />
+                  <ShareIcon size={16 * scale} color="#986B49" />
                 </Pressable>
               </Pressable>
             ))}
@@ -319,7 +319,7 @@ export default function CommunityScreen() {
                 setNewGroupKind(TAB_KIND[tab]);
                 setCreateGroupVisible(true);
               }}>
-              <PlusIcon size={20 * scale} />
+              <PlusIcon size={20 * scale} color="#986B49" />
               <Text style={createGroupText(scale)}>Create {TAB_KIND[tab]} Group</Text>
             </Pressable>
 
@@ -345,7 +345,7 @@ export default function CommunityScreen() {
 
             {tabPosts.length === 0 ? (
               <View style={emptyFeedWrap(scale)}>
-                <SparkleIcon size={32 * scale} color={NutriColors.purple} />
+                <SparkleIcon size={32 * scale} color={NutriColors.primaryDeep} />
                 <Text style={emptyFeedTitle(scale)}>Nothing shared yet</Text>
                 <Text style={emptyFeedSubtitle(scale)}>
                   Share a recipe with your {TAB_KIND[tab].toLowerCase()} groups — it will show up here.
@@ -369,7 +369,7 @@ export default function CommunityScreen() {
                   <Image source={{ uri: recipe.imageUrl }} style={historyImage(scale)} contentFit="cover" />
                 ) : (
                   <View style={[historyImage(scale), historyImagePlaceholder(scale)]}>
-                    <SparkleIcon size={20 * scale} color={NutriColors.purple} />
+                    <SparkleIcon size={20 * scale} color={NutriColors.primaryDeep} />
                   </View>
                 )}
                 <View style={styles.historyText}>
@@ -471,7 +471,7 @@ export default function CommunityScreen() {
             <View style={modalHeader(scale)}>
               <Text style={sheetTitle(scale)}>Create Community Post</Text>
               <Pressable onPress={() => setCreatePostVisible(false)}>
-                <CloseIcon size={20 * scale} />
+                <CloseIcon size={20 * scale} color="#27221E" />
               </Pressable>
             </View>
 
@@ -556,7 +556,7 @@ export default function CommunityScreen() {
                 Comments ({activeCommentPost?.comments ?? 0})
               </Text>
               <Pressable onPress={() => setActiveCommentPost(null)}>
-                <CloseIcon size={20 * scale} />
+                <CloseIcon size={20 * scale} color="#27221E" />
               </Pressable>
             </View>
 
@@ -670,10 +670,10 @@ function PostCard({
         <Pressable onPress={onLike} style={actionItem(scale)}>
           <HeartIcon
             size={20 * scale}
-            color={post.likedByMe ? '#C9786A' : NutriColors.textDim}
+            color={post.likedByMe ? '#B76F60' : NutriColors.textDim}
             filled={post.likedByMe}
           />
-          <Text style={[actionText(scale), post.likedByMe && { color: '#C9786A' }]}>
+          <Text style={[actionText(scale), post.likedByMe && { color: '#B76F60' }]}>
             {post.likes.toLocaleString('en-US')}
           </Text>
         </Pressable>
@@ -693,7 +693,7 @@ function PostCard({
 
 const modalBackdrop: ViewStyle = {
   flex: 1,
-  backgroundColor: 'rgba(16, 18, 16, 0.72)',
+  backgroundColor: 'rgba(39, 34, 30, 0.72)',
   justifyContent: 'flex-end',
 };
 
@@ -706,7 +706,7 @@ const styles = {
     flex: 1,
   } as ViewStyle,
   segmentTextActive: {
-    color: '#202521',
+    color: '#27221E',
   } as TextStyle,
   groupText: {
     flex: 1,
@@ -727,7 +727,7 @@ const styles = {
     flex: 1,
   } as ViewStyle,
   kindOptionTextActive: {
-    color: '#202521',
+    color: '#27221E',
     fontWeight: '700',
   } as TextStyle,
   modalDismiss: {
@@ -742,7 +742,7 @@ const loaderWrap = (scale: number): ViewStyle => ({
 });
 
 const title = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 34 * scale,
   fontWeight: '700',
   marginTop: 18 * scale,
@@ -805,7 +805,7 @@ const feedHeaderRow = (scale: number): ViewStyle => ({
 });
 
 const feedSectionTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 18 * scale,
   fontWeight: '700',
 });
@@ -824,7 +824,7 @@ const clearFilterChip = (scale: number): ViewStyle => ({
 });
 
 const clearFilterText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 12 * scale,
   fontWeight: '600',
 });
@@ -843,7 +843,7 @@ const createPostGradient = (scale: number): ViewStyle => ({
 });
 
 const createPostButtonText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 13.5 * scale,
   fontWeight: '700',
 });
@@ -868,19 +868,19 @@ const postAvatar = (scale: number): ViewStyle => ({
   borderRadius: 22 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(185, 165, 138, 0.16)',
+  backgroundColor: 'rgba(196, 155, 105, 0.16)',
   borderWidth: 1,
-  borderColor: 'rgba(185, 165, 138, 0.4)',
+  borderColor: 'rgba(196, 155, 105, 0.4)',
 });
 
 const postAvatarText = (scale: number): TextStyle => ({
-  color: '#D3C3AC',
+  color: '#986B49',
   fontSize: 17 * scale,
   fontWeight: '700',
 });
 
 const postAuthor = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15.5 * scale,
   fontWeight: '700',
 });
@@ -892,7 +892,7 @@ const postTime = (scale: number): TextStyle => ({
 });
 
 const postText = (scale: number): TextStyle => ({
-  color: '#DEE2D6',
+  color: '#786B5E',
   fontSize: 14.5 * scale,
   lineHeight: 21 * scale,
   marginTop: 12 * scale,
@@ -918,7 +918,7 @@ const recipeChipImage = (scale: number): ImageStyle => ({
 });
 
 const recipeChipName = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 14.5 * scale,
   fontWeight: '700',
 });
@@ -968,7 +968,7 @@ const emptyFeedWrap = (scale: number): ViewStyle => ({
 });
 
 const emptyFeedTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 17 * scale,
   fontWeight: '700',
 });
@@ -981,7 +981,7 @@ const emptyFeedSubtitle = (scale: number): TextStyle => ({
 });
 
 const groupSectionTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 19 * scale,
   fontWeight: '700',
   marginTop: 8 * scale,
@@ -1004,11 +1004,11 @@ const groupAvatarWrap = (scale: number): ViewStyle => ({
   borderRadius: 15 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(185, 165, 138, 0.14)',
+  backgroundColor: 'rgba(196, 155, 105, 0.14)',
 });
 
 const groupName = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 16 * scale,
   fontWeight: '700',
   flexShrink: 1,
@@ -1033,9 +1033,9 @@ const shareButton = (scale: number): ViewStyle => ({
   borderRadius: 13 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(168, 185, 154, 0.14)',
+  backgroundColor: 'rgba(201, 155, 112, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.45)',
+  borderColor: 'rgba(201, 155, 112, 0.45)',
 });
 
 const createGroupButton = (scale: number): ViewStyle => ({
@@ -1047,12 +1047,12 @@ const createGroupButton = (scale: number): ViewStyle => ({
   borderRadius: 17 * scale,
   borderWidth: 1.6,
   borderStyle: 'dashed',
-  borderColor: 'rgba(168, 185, 154, 0.55)',
-  backgroundColor: 'rgba(168, 185, 154, 0.07)',
+  borderColor: 'rgba(201, 155, 112, 0.55)',
+  backgroundColor: 'rgba(201, 155, 112, 0.07)',
 });
 
 const createGroupText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 15.5 * scale,
   fontWeight: '700',
 });
@@ -1088,7 +1088,7 @@ const historyImagePlaceholder = (scale: number): ViewStyle => ({
 });
 
 const historyName = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1110,7 +1110,7 @@ const sheet = (scale: number): ViewStyle => ({
   borderTopWidth: 1.3,
   borderLeftWidth: 1.3,
   borderRightWidth: 1.3,
-  borderColor: 'rgba(168, 185, 154, 0.55)',
+  borderColor: 'rgba(201, 155, 112, 0.55)',
   borderTopLeftRadius: 26 * scale,
   borderTopRightRadius: 26 * scale,
   paddingHorizontal: 20 * scale,
@@ -1126,7 +1126,7 @@ const modalHeader = (scale: number): ViewStyle => ({
 });
 
 const sheetTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 19 * scale,
   fontWeight: '700',
 });
@@ -1146,7 +1146,7 @@ const sheetInput = (scale: number): TextStyle => ({
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 14 * scale,
   paddingVertical: 12 * scale,
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
 });
 
@@ -1160,7 +1160,7 @@ const kindOption = (active: boolean, scale: number): ViewStyle => ({
   alignItems: 'center',
   paddingVertical: 12 * scale,
   borderRadius: 13 * scale,
-  backgroundColor: active ? 'rgba(168, 185, 154, 0.18)' : NutriColors.input,
+  backgroundColor: active ? 'rgba(201, 155, 112, 0.18)' : NutriColors.input,
   borderWidth: 1.4,
   borderColor: active ? NutriColors.purple : NutriColors.borderMuted,
 });
@@ -1180,7 +1180,7 @@ const sheetButton = (scale: number): ViewStyle => ({
 });
 
 const sheetButtonText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 16 * scale,
   fontWeight: '700',
 });
@@ -1200,7 +1200,7 @@ const shareRow = (scale: number): ViewStyle => ({
 });
 
 const shareRowText = (scale: number): TextStyle => ({
-  color: '#EBE8DE',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '600',
   flex: 1,
@@ -1223,14 +1223,14 @@ const attachChip = (selected: boolean, scale: number): ViewStyle => ({
   paddingHorizontal: 14 * scale,
   paddingVertical: 10 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: selected ? 'rgba(168, 185, 154, 0.22)' : NutriColors.input,
+  backgroundColor: selected ? 'rgba(201, 155, 112, 0.22)' : NutriColors.input,
   borderWidth: 1,
   borderColor: selected ? NutriColors.purple : NutriColors.borderMuted,
   marginRight: 8 * scale,
 });
 
 const attachChipText = (selected: boolean, scale: number): TextStyle => ({
-  color: selected ? '#F5F1E8' : NutriColors.textDim,
+  color: selected ? '#27221E' : NutriColors.textDim,
   fontSize: 13 * scale,
   fontWeight: selected ? '700' : '500',
   maxWidth: 160 * scale,
@@ -1246,20 +1246,20 @@ const attachEmptyText = (scale: number): TextStyle => ({
 const commentPostPreview = (scale: number): ViewStyle => ({
   padding: 12 * scale,
   borderRadius: 14 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.04)',
+  backgroundColor: 'rgba(39, 34, 30, 0.04)',
   borderWidth: 1,
   borderColor: NutriColors.borderMuted,
   marginBottom: 14 * scale,
 });
 
 const commentPostAuthor = (scale: number): TextStyle => ({
-  color: '#D3C3AC',
+  color: '#986B49',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
 
 const commentPostText = (scale: number): TextStyle => ({
-  color: '#DEE2D6',
+  color: '#786B5E',
   fontSize: 13 * scale,
   marginTop: 3 * scale,
 });
@@ -1280,13 +1280,13 @@ const commentAvatar = (scale: number): ViewStyle => ({
   width: 34 * scale,
   height: 34 * scale,
   borderRadius: 17 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.16)',
+  backgroundColor: 'rgba(201, 155, 112, 0.16)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const commentAvatarText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
@@ -1298,7 +1298,7 @@ const commentAuthorRow = (scale: number): ViewStyle => ({
 });
 
 const commentAuthor = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 13.5 * scale,
   fontWeight: '600',
 });
@@ -1309,7 +1309,7 @@ const commentDate = (scale: number): TextStyle => ({
 });
 
 const commentContent = (scale: number): TextStyle => ({
-  color: '#D6DACF',
+  color: '#786B5E',
   fontSize: 13 * scale,
   lineHeight: 18 * scale,
   marginTop: 2 * scale,
@@ -1342,7 +1342,7 @@ const addCommentInput = (scale: number): TextStyle => ({
   borderWidth: 1,
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 14 * scale,
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 14 * scale,
 });
 
@@ -1352,11 +1352,11 @@ const sendCommentBtn = (scale: number, disabled: boolean): ViewStyle => ({
   borderRadius: 14 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: disabled ? 'rgba(255, 255, 255, 0.05)' : NutriColors.purple,
+  backgroundColor: disabled ? 'rgba(39, 34, 30, 0.06)' : NutriColors.purple,
 });
 
 const sendCommentBtnText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 14 * scale,
   fontWeight: '700',
 });

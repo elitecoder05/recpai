@@ -104,7 +104,7 @@ export default function DashboardScreen() {
         consumed: today.calories,
         target: targets.calories,
         unit: 'kcal',
-        ringColors: ['#A8B99A', '#71816A'],
+        ringColors: ['#C99B70', '#986B49'],
       },
       protein: {
         key: 'protein',
@@ -112,7 +112,7 @@ export default function DashboardScreen() {
         consumed: today.protein,
         target: targets.protein,
         unit: 'g',
-        ringColors: ['#9DBB98', '#71816A'],
+        ringColors: ['#9B7759', '#7A5A40'],
       },
       carbs: {
         key: 'carbs',
@@ -120,7 +120,7 @@ export default function DashboardScreen() {
         consumed: today.carbs,
         target: targets.carbs,
         unit: 'g',
-        ringColors: ['#B9A58A', '#D3C3AC'],
+        ringColors: ['#C49B69', '#A87E52'],
       },
       fats: {
         key: 'fats',
@@ -128,7 +128,7 @@ export default function DashboardScreen() {
         consumed: today.fat,
         target: targets.fat,
         unit: 'g',
-        ringColors: ['#C9B393', '#E3D5BE'],
+        ringColors: ['#A58E78', '#8A7460'],
       },
     };
   }, [summary]);
@@ -163,7 +163,7 @@ export default function DashboardScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content(scale)}
@@ -181,11 +181,11 @@ export default function DashboardScreen() {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={quickBoxesRow(scale)}>
-          <View style={quickBox(scale, '#A8B99A')}>
+          <View style={quickBox(scale, '#C99B70')}>
             <LinearGradient
-              colors={['rgba(168, 185, 154, 0.25)', 'rgba(113, 129, 106, 0.1)']}
+              colors={['rgba(201, 155, 112, 0.25)', 'rgba(152, 107, 73, 0.1)']}
               style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(168, 185, 154, 0.25)')}>
+              <View style={quickBoxIconWrap(scale, 'rgba(201, 155, 112, 0.25)')}>
                 <FlameTileIcon size={20 * scale} />
               </View>
               <Text style={quickBoxLabel(scale)}>Remaining</Text>
@@ -194,11 +194,11 @@ export default function DashboardScreen() {
             </LinearGradient>
           </View>
 
-          <View style={quickBox(scale, '#9DBB98')}>
+          <View style={quickBox(scale, '#9B7759')}>
             <LinearGradient
-              colors={['rgba(157, 187, 152, 0.22)', 'rgba(110, 138, 105, 0.08)']}
+              colors={['rgba(155, 119, 89, 0.22)', 'rgba(122, 90, 64, 0.08)']}
               style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(157, 187, 152, 0.2)')}>
+              <View style={quickBoxIconWrap(scale, 'rgba(155, 119, 89, 0.2)')}>
                 <ProteinIcon size={20 * scale} />
               </View>
               <Text style={quickBoxLabel(scale)}>Protein Goal</Text>
@@ -209,12 +209,12 @@ export default function DashboardScreen() {
             </LinearGradient>
           </View>
 
-          <View style={quickBox(scale, '#B9A58A')}>
+          <View style={quickBox(scale, '#C49B69')}>
             <LinearGradient
-              colors={['rgba(185, 165, 138, 0.22)', 'rgba(140, 120, 95, 0.08)']}
+              colors={['rgba(196, 155, 105, 0.22)', 'rgba(152, 107, 73, 0.08)']}
               style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(185, 165, 138, 0.2)')}>
-                <UtensilsIcon size={18 * scale} color="#D3C3AC" />
+              <View style={quickBoxIconWrap(scale, 'rgba(196, 155, 105, 0.2)')}>
+                <UtensilsIcon size={18 * scale} color="#DCC3A8" />
               </View>
               <Text style={quickBoxLabel(scale)}>Daily Intake</Text>
               <Text style={quickBoxValue(scale)}>{calPercent}%</Text>
@@ -230,7 +230,7 @@ export default function DashboardScreen() {
 
         {loading || !stat || !series ? (
           <View style={styles.loaderWrap(scale)}>
-            <ActivityIndicator size="large" color={NutriColors.purple} />
+            <ActivityIndicator size="large" color={NutriColors.primaryDeep} />
           </View>
         ) : (
           <>
@@ -255,7 +255,7 @@ export default function DashboardScreen() {
                 </Text>
               </View>
               <Pressable onPress={() => router.push('/scan')} style={scanShortcut(scale)}>
-                <PlusIcon size={16 * scale} />
+                <PlusIcon size={16 * scale} color="#986B49" />
                 <Text style={scanShortcutText(scale)}>Scan</Text>
               </Pressable>
             </View>
@@ -281,7 +281,7 @@ export default function DashboardScreen() {
                       <Image source={{ uri: meal.imageUrl }} style={mealCardImage(scale)} contentFit="cover" />
                     ) : (
                       <View style={[mealCardImage(scale), mealCardPlaceholder(scale)]}>
-                        <UtensilsIcon size={24 * scale} color={NutriColors.purple} />
+                        <UtensilsIcon size={24 * scale} color={NutriColors.primaryDeep} />
                       </View>
                     )}
                     <View style={styles.mealCardBody}>
@@ -292,14 +292,14 @@ export default function DashboardScreen() {
                         {meal.servings} {meal.servings === 1 ? 'serving' : 'servings'} • {meal.calories} kcal
                       </Text>
                       <View style={macroTagRow(scale)}>
-                        <View style={macroTag(scale, '#9DBB98')}>
-                          <Text style={macroTagText(scale, '#9DBB98')}>{meal.protein}g P</Text>
+                        <View style={macroTag(scale, '#9B7759')}>
+                          <Text style={macroTagText(scale, '#9B7759')}>{meal.protein}g P</Text>
                         </View>
-                        <View style={macroTag(scale, '#B9A58A')}>
-                          <Text style={macroTagText(scale, '#B9A58A')}>{meal.carbs}g C</Text>
+                        <View style={macroTag(scale, '#C49B69')}>
+                          <Text style={macroTagText(scale, '#C49B69')}>{meal.carbs}g C</Text>
                         </View>
-                        <View style={macroTag(scale, '#C9B393')}>
-                          <Text style={macroTagText(scale, '#C9B393')}>{meal.fat}g F</Text>
+                        <View style={macroTag(scale, '#A58E78')}>
+                          <Text style={macroTagText(scale, '#A58E78')}>{meal.fat}g F</Text>
                         </View>
                       </View>
                     </View>
@@ -309,10 +309,10 @@ export default function DashboardScreen() {
             ) : (
               <Pressable onPress={() => router.push('/scan')} style={emptyMealsCard(scale)}>
                 <LinearGradient
-                  colors={['rgba(168, 185, 154, 0.15)', 'rgba(44, 51, 45, 0.6)']}
+                  colors={['rgba(201, 155, 112, 0.16)', 'rgba(220, 195, 168, 0.28)']}
                   style={emptyMealsGradient(scale)}>
                   <View style={emptyMealsIconWrap(scale)}>
-                    <ScanNavIcon size={26 * scale} color={NutriColors.purple} />
+                    <ScanNavIcon size={26 * scale} color={NutriColors.primaryDeep} />
                   </View>
                   <View style={styles.emptyMealsText}>
                     <Text style={emptyMealsTitle(scale)}>No meals logged yet</Text>
@@ -320,7 +320,7 @@ export default function DashboardScreen() {
                       Scan your food or ingredients to create a recipe and track macros.
                     </Text>
                   </View>
-                  <ChevronRightIcon size={20 * scale} color={NutriColors.purple} />
+                  <ChevronRightIcon size={20 * scale} color={NutriColors.primaryDeep} />
                 </LinearGradient>
               </Pressable>
             )}
@@ -416,7 +416,7 @@ const quickBoxLabel = (scale: number): TextStyle => ({
 });
 
 const quickBoxValue = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 22 * scale,
   fontWeight: '700',
   marginTop: 4 * scale,
@@ -438,7 +438,7 @@ const mealsSectionHeader = (scale: number): ViewStyle => ({
 });
 
 const mealsSectionTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '700',
 });
@@ -456,13 +456,13 @@ const scanShortcut = (scale: number): ViewStyle => ({
   paddingHorizontal: 14 * scale,
   paddingVertical: 7 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.16)',
+  backgroundColor: 'rgba(201, 155, 112, 0.16)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.5)',
+  borderColor: 'rgba(201, 155, 112, 0.5)',
 });
 
 const scanShortcutText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
@@ -486,17 +486,17 @@ const mealCard = (scale: number): ViewStyle => ({
 const mealCardImage = (scale: number): ImageStyle => ({
   width: '100%',
   height: 110 * scale,
-  backgroundColor: '#39443A',
+  backgroundColor: '#E4D2B8',
 });
 
 const mealCardPlaceholder = (scale: number): ViewStyle => ({
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(168, 185, 154, 0.12)',
+  backgroundColor: 'rgba(201, 155, 112, 0.12)',
 });
 
 const mealCardTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -549,11 +549,11 @@ const emptyMealsIconWrap = (scale: number): ViewStyle => ({
   borderRadius: 15 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(168, 185, 154, 0.2)',
+  backgroundColor: 'rgba(201, 155, 112, 0.2)',
 });
 
 const emptyMealsTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15.5 * scale,
   fontWeight: '700',
 });
@@ -564,4 +564,3 @@ const emptyMealsSubtitle = (scale: number): TextStyle => ({
   lineHeight: 18 * scale,
   marginTop: 3 * scale,
 });
-

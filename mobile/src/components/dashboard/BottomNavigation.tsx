@@ -37,7 +37,7 @@ type NavItemProps = TabTriggerSlotProps & {
 
 export function NavItem({ icon, label, isFocused, ...props }: NavItemProps) {
   const { scale } = useAppFrame();
-  const color = isFocused ? NutriColors.purple : '#9AA294';
+  const color = isFocused ? NutriColors.primaryDeep : NutriColors.textFaint;
 
   return (
     <Pressable
@@ -57,11 +57,11 @@ function bar(scale: number): ViewStyle {
     marginHorizontal: 10 * scale,
     height: 105 * scale,
     borderRadius: 27 * scale,
-    backgroundColor: 'rgba(32, 37, 33, 0.98)',
+    backgroundColor: 'rgba(247, 235, 221, 0.98)',
     borderWidth: 1.3,
-    borderColor: 'rgba(168, 185, 154, 0.55)',
+    borderColor: 'rgba(201, 155, 112, 0.55)',
     shadowColor: NutriColors.borderBlue,
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.25,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 0 },
     overflow: 'hidden',
@@ -84,7 +84,7 @@ const item: ViewStyle = {
 
 function labelStyle(scale: number): TextStyle {
   return {
-    color: '#9AA294',
+    color: NutriColors.textFaint,
     fontSize: 12.5 * scale,
     fontWeight: '500',
     marginTop: 5 * scale,
@@ -93,7 +93,7 @@ function labelStyle(scale: number): TextStyle {
 
 function labelActiveStyle(scale: number): TextStyle {
   return {
-    color: NutriColors.purple,
+    color: NutriColors.primaryDeep,
     fontSize: 12.5 * scale,
     fontWeight: '700',
     marginTop: 5 * scale,

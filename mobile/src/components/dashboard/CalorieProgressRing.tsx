@@ -13,9 +13,9 @@ function buildSegments(progress: number): RingSegment[] {
   const green = coloredSpan * calorieRingSegments.greenShare;
   const purple = coloredSpan * calorieRingSegments.purpleShare;
   return [
-    { colors: ['#8FA47F', '#B7C6AA'], startDeg: 0, sweepDeg: blue },
-    { colors: ['#B9A58A', '#D3C3AC'], startDeg: blue, sweepDeg: green },
-    { colors: ['#71816A', '#C6D0BA'], startDeg: blue + green, sweepDeg: purple },
+    { colors: ['#C49B69', '#DCC3A8'], startDeg: 0, sweepDeg: blue },
+    { colors: ['#A58E78', '#CBB8A5'], startDeg: blue, sweepDeg: green },
+    { colors: ['#986B49', '#D6B28C'], startDeg: blue + green, sweepDeg: purple },
   ];
 }
 
@@ -67,7 +67,7 @@ const styles = {
 
 function value(scale: number): TextStyle {
   return {
-    color: '#F5F1E8',
+    color: '#27221E',
     fontSize: 35 * scale,
     fontWeight: '700',
     lineHeight: 35 * scale,
@@ -77,7 +77,7 @@ function value(scale: number): TextStyle {
 
 function unit(scale: number): TextStyle {
   return {
-    color: '#ECEBE1',
+    color: '#786B5E',
     fontSize: 15 * scale,
     fontWeight: '500',
     lineHeight: 18 * scale,
@@ -86,7 +86,7 @@ function unit(scale: number): TextStyle {
 
 function goal(scale: number): TextStyle {
   return {
-    color: '#EBE8DE',
+    color: '#786B5E',
     fontSize: 16 * scale,
     fontWeight: '500',
     marginTop: 14 * scale,

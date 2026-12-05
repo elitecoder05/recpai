@@ -62,7 +62,7 @@ export function AuthScreen() {
           <FlameIcon size={54 * scale} />
         </View>
         <Text style={brand(scale)}>
-          Nutri<Text style={{ color: NutriColors.purple }}>AI</Text>
+          Nutri<Text style={{ color: NutriColors.primaryDeep }}>AI</Text>
         </Text>
         <Text style={tagline(scale)}>
           {mode === 'login' ? 'Welcome back — log in to continue' : 'Create your account to get started'}
@@ -112,7 +112,7 @@ export function AuthScreen() {
 
           <Pressable onPress={submit} disabled={busy} style={({ pressed }) => [pressed && { opacity: 0.85 }]}>
             <LinearGradient
-              colors={['#A8B99A', '#71816A']}
+              colors={['#D6B28C', '#986B49']}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
               style={submitButton(scale)}>
@@ -158,13 +158,13 @@ const logoWrap = (scale: number): ViewStyle => ({
   borderRadius: 28 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(168, 185, 154, 0.14)',
+  backgroundColor: 'rgba(201, 155, 112, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.4)',
+  borderColor: 'rgba(201, 155, 112, 0.4)',
 });
 
 const brand = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 40 * scale,
   fontWeight: '800',
   textAlign: 'center',
@@ -197,12 +197,12 @@ const input = (scale: number): TextStyle => ({
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 16 * scale,
   paddingVertical: 14 * scale,
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15.5 * scale,
 });
 
 const errorText = (scale: number): TextStyle => ({
-  color: '#D08A7C',
+  color: '#B76F60',
   fontSize: 13.5 * scale,
   textAlign: 'center',
   marginTop: 4 * scale,
@@ -216,11 +216,11 @@ const submitButton = (scale: number): ViewStyle => ({
   justifyContent: 'center',
   marginTop: 12 * scale,
   borderWidth: 1,
-  borderColor: 'rgba(255, 255, 255, 0.22)',
+  borderColor: 'rgba(152, 107, 73, 0.35)',
 });
 
 const submitText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 17.5 * scale,
   fontWeight: '700',
 });
@@ -236,6 +236,6 @@ const switchText = (scale: number): TextStyle => ({
 });
 
 const switchLink = (scale: number): TextStyle => ({
-  color: NutriColors.purple,
+  color: NutriColors.primaryDeep,
   fontWeight: '700',
 });

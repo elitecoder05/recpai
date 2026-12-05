@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { View } from 'react-native';
 
@@ -10,6 +10,19 @@ import { AuthProvider, useAuth } from '@/lib/auth-context';
 import { NutriColors } from '@/constants/nutri';
 
 SplashScreen.preventAutoHideAsync();
+
+const WarmEarthTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: NutriColors.primary,
+    background: NutriColors.bg,
+    card: NutriColors.card,
+    text: NutriColors.text,
+    border: NutriColors.borderMuted,
+    notification: NutriColors.error,
+  },
+};
 
 export default function RootLayout() {
   return (
@@ -28,7 +41,7 @@ function RootContent() {
   const { user, loading } = useAuth();
 
   return (
-    <ThemeProvider value={DarkTheme}>
+    <ThemeProvider value={WarmEarthTheme}>
       <AnimatedSplashOverlay />
       {mounted && !loading ? (
         <AppFrame>

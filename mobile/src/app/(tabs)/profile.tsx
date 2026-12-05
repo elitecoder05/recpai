@@ -65,7 +65,7 @@ const SETTINGS_INFO_ROWS: { key: InfoKey; label: string; icon: React.ReactElemen
   { key: 'help', label: 'Help Center', icon: <BookIcon size={20} color={NutriColors.blue} /> },
   { key: 'privacy', label: 'Privacy Policy', icon: <ShieldIcon size={20} color={NutriColors.teal} /> },
   { key: 'about', label: 'About', icon: <InfoIcon size={20} color={NutriColors.amber} /> },
-  { key: 'contact', label: 'Contact Us', icon: <MailIcon size={20} color={NutriColors.purple} /> },
+  { key: 'contact', label: 'Contact Us', icon: <MailIcon size={20} color={NutriColors.primaryDeep} /> },
 ];
 
 const INFO_SHEETS: Record<InfoKey, { title: string; blocks: { heading?: string; body: string }[] }> = {
@@ -275,7 +275,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <View style={topRow(scale)}>
           <Pressable onPress={() => setSettingsVisible(true)} style={gearButton(scale)}>
@@ -340,7 +340,7 @@ export default function ProfileScreen() {
 
         <View style={premiumCard(scale)}>
           <LinearGradient
-            colors={['#2A322B', '#39443A']}
+            colors={['#F7EBDD', '#EFDCC3']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={premiumGradient(scale)}>
@@ -390,7 +390,7 @@ export default function ProfileScreen() {
                 </View>
 
                 <LinearGradient
-                  colors={['#A8B99A', '#71816A']}
+                  colors={['#D6B28C', '#986B49']}
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                   style={upgradeButton(scale)}>
@@ -474,7 +474,7 @@ export default function ProfileScreen() {
             <View style={settingsHeader(scale)}>
               <Text style={sheetTitle(scale)}>App Settings</Text>
               <Pressable onPress={() => setSettingsVisible(false)}>
-                <CloseIcon size={20 * scale} />
+                <CloseIcon size={20 * scale} color="#27221E" />
               </Pressable>
             </View>
 
@@ -536,7 +536,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
               <Pressable onPress={() => setRecipesModalVisible(false)} style={modalCloseBtn(scale)}>
-                <CloseIcon size={20 * scale} />
+                <CloseIcon size={20 * scale} color="#27221E" />
               </Pressable>
             </View>
 
@@ -556,7 +556,7 @@ export default function ProfileScreen() {
                     <Image source={{ uri: r.imageUrl }} style={recipeHistoryThumb(scale)} contentFit="cover" />
                   ) : (
                     <View style={[recipeHistoryThumb(scale), recipeHistoryPlaceholder(scale)]}>
-                      <SparkleIcon size={20 * scale} color={NutriColors.purple} />
+                      <SparkleIcon size={20 * scale} color={NutriColors.primaryDeep} />
                     </View>
                   )}
                   <View style={{ flex: 1, marginLeft: 12 * scale }}>
@@ -573,7 +573,7 @@ export default function ProfileScreen() {
 
               {myRecipes.length === 0 ? (
                 <View style={emptyRecipesWrap(scale)}>
-                  <SparkleIcon size={36 * scale} color={NutriColors.purple} />
+                  <SparkleIcon size={36 * scale} color={NutriColors.primaryDeep} />
                   <Text style={emptyRecipesTitle(scale)}>No saved recipes yet</Text>
                   <Text style={emptyRecipesBody(scale)}>
                     Scan food or ingredients to generate custom recipes with nutrition facts and scalable servings.
@@ -585,7 +585,7 @@ export default function ProfileScreen() {
                     }}
                     style={emptyRecipesBtn(scale)}>
                     <LinearGradient
-                      colors={['#A8B99A', '#71816A']}
+                      colors={['#D6B28C', '#986B49']}
                       start={{ x: 0, y: 0.5 }}
                       end={{ x: 1, y: 0.5 }}
                       style={emptyRecipesGradient(scale)}>
@@ -613,7 +613,7 @@ export default function ProfileScreen() {
                 {infoVisible ? INFO_SHEETS[infoVisible].title : ''}
               </Text>
               <Pressable onPress={() => setInfoVisible(null)} style={modalCloseBtn(scale)}>
-                <CloseIcon size={20 * scale} />
+                <CloseIcon size={20 * scale} color="#27221E" />
               </Pressable>
             </View>
 
@@ -633,7 +633,7 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={() => Linking.openURL('mailto:support@nutriai.app?subject=NutriAI%20Support')}
                   style={contactMailBtn(scale)}>
-                  <MailIcon size={20 * scale} color="#FFFFFF" />
+                  <MailIcon size={20 * scale} color="#27221E" />
                   <Text style={contactMailText(scale)}>Email Support</Text>
                 </Pressable>
               ) : null}
@@ -659,7 +659,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
               <Pressable onPress={() => setPaymentVisible(false)} style={modalCloseBtn(scale)}>
-                <CloseIcon size={20 * scale} />
+                <CloseIcon size={20 * scale} color="#27221E" />
               </Pressable>
             </View>
 
@@ -675,14 +675,14 @@ export default function ProfileScreen() {
                         onPress={() => setPaymentMethodId(method.id)}
                         style={payMethodRow(selected, scale)}>
                         <View style={payMethodIconWrap(selected, scale)}>
-                          <CardIcon size={18 * scale} color={selected ? '#F5F1E8' : NutriColors.textDim} />
+                          <CardIcon size={18 * scale} color={selected ? '#986B49' : NutriColors.textDim} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <Text style={payMethodLabel(scale, selected)}>{method.label}</Text>
                           <Text style={payMethodDetail(scale)}>{method.detail}</Text>
                         </View>
                         <View style={payMethodCheck(selected, scale)}>
-                          {selected ? <CheckIcon size={12 * scale} color="#202521" /> : null}
+                          {selected ? <CheckIcon size={12 * scale} color="#27221E" /> : null}
                         </View>
                       </Pressable>
                     );
@@ -782,7 +782,7 @@ function PlanCard({
       <Text style={planPrice(scale)}>{price}</Text>
       <Text style={planCaption(scale)}>{caption}</Text>
       <View style={planCheck(active, scale)}>
-        {active ? <CheckIcon size={12 * scale} color="#202521" /> : null}
+        {active ? <CheckIcon size={12 * scale} color="#27221E" /> : null}
       </View>
     </Pressable>
   );
@@ -794,7 +794,7 @@ function StatDivider({ scale }: { scale: number }) {
 
 const modalBackdrop: ViewStyle = {
   flex: 1,
-  backgroundColor: 'rgba(16, 18, 16, 0.72)',
+  backgroundColor: 'rgba(39, 34, 30, 0.72)',
   justifyContent: 'flex-end',
 };
 
@@ -831,13 +831,13 @@ const logoutButton = (scale: number): ViewStyle => ({
   paddingHorizontal: 16 * scale,
   paddingVertical: 10 * scale,
   borderRadius: 14 * scale,
-  backgroundColor: 'rgba(201, 120, 106, 0.12)',
+  backgroundColor: 'rgba(183, 111, 96, 0.12)',
   borderWidth: 1,
-  borderColor: 'rgba(201, 120, 106, 0.35)',
+  borderColor: 'rgba(183, 111, 96, 0.35)',
 });
 
 const logoutText = (scale: number): TextStyle => ({
-  color: '#D08A7C',
+  color: '#B76F60',
   fontSize: 13.5 * scale,
   fontWeight: '700',
 });
@@ -851,7 +851,7 @@ const avatar = (scale: number): ViewStyle => ({
   width: 106 * scale,
   height: 106 * scale,
   borderRadius: 53 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.16)',
+  backgroundColor: 'rgba(201, 155, 112, 0.16)',
   borderWidth: 3 * scale,
   borderColor: NutriColors.purple,
   alignItems: 'center',
@@ -859,7 +859,7 @@ const avatar = (scale: number): ViewStyle => ({
 });
 
 const avatarText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 42 * scale,
   fontWeight: '800',
 });
@@ -871,7 +871,7 @@ const verifiedWrap = (scale: number): ViewStyle => ({
 });
 
 const name = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 24 * scale,
   fontWeight: '800',
   marginTop: 14 * scale,
@@ -904,7 +904,7 @@ const statCell: ViewStyle = {
 };
 
 const statValue = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '800',
 });
@@ -931,7 +931,7 @@ const sectionHead = (scale: number): ViewStyle => ({
 });
 
 const sectionTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '700',
 });
@@ -940,13 +940,13 @@ const editChip = (scale: number): ViewStyle => ({
   paddingHorizontal: 14 * scale,
   paddingVertical: 7 * scale,
   borderRadius: 11 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.14)',
+  backgroundColor: 'rgba(201, 155, 112, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.45)',
+  borderColor: 'rgba(201, 155, 112, 0.45)',
 });
 
 const editChipText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 13 * scale,
   fontWeight: '700',
 });
@@ -969,7 +969,7 @@ const goalCard = (scale: number): ViewStyle => ({
 });
 
 const goalValue = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 17 * scale,
   fontWeight: '700',
   marginTop: 10 * scale,
@@ -1000,13 +1000,13 @@ const premiumChip = (scale: number): ViewStyle => ({
   paddingHorizontal: 12 * scale,
   paddingVertical: 6 * scale,
   borderRadius: 10 * scale,
-  backgroundColor: 'rgba(201, 179, 147, 0.14)',
+  backgroundColor: 'rgba(198, 140, 85, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(201, 179, 147, 0.5)',
+  borderColor: 'rgba(198, 140, 85, 0.5)',
 });
 
 const premiumChipText = (scale: number): TextStyle => ({
-  color: '#C9B393',
+  color: '#C68C55',
   fontSize: 12.5 * scale,
   fontWeight: '700',
 });
@@ -1019,9 +1019,9 @@ const subBanner = (scale: number): ViewStyle => ({
   marginBottom: 12 * scale,
   padding: 12 * scale,
   borderRadius: 14 * scale,
-  backgroundColor: 'rgba(157, 187, 152, 0.12)',
+  backgroundColor: 'rgba(120, 139, 104, 0.12)',
   borderWidth: 1,
-  borderColor: 'rgba(157, 187, 152, 0.4)',
+  borderColor: 'rgba(120, 139, 104, 0.4)',
 });
 
 const subBannerText = (scale: number): TextStyle => ({
@@ -1035,7 +1035,7 @@ const premiumCard = (scale: number): ViewStyle => ({
   marginHorizontal: 26 * scale,
   borderRadius: 22 * scale,
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.5)',
+  borderColor: 'rgba(201, 155, 112, 0.5)',
   overflow: 'hidden',
 });
 
@@ -1050,11 +1050,11 @@ const crownWrap = (scale: number): ViewStyle => ({
   borderRadius: 18 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(201, 179, 147, 0.14)',
+  backgroundColor: 'rgba(198, 140, 85, 0.14)',
 });
 
 const premiumTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 19 * scale,
   fontWeight: '700',
   marginTop: 12 * scale,
@@ -1069,7 +1069,7 @@ const premiumBody = (scale: number): TextStyle => ({
 });
 
 const premiumActiveText = (scale: number): TextStyle => ({
-  color: '#C9B393',
+  color: '#C68C55',
   fontSize: 13.5 * scale,
   lineHeight: 20 * scale,
   textAlign: 'center',
@@ -1081,13 +1081,13 @@ const cancelButton = (scale: number): ViewStyle => ({
   paddingHorizontal: 20 * scale,
   paddingVertical: 11 * scale,
   borderRadius: 13 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  backgroundColor: 'rgba(39, 34, 30, 0.07)',
   borderWidth: 1,
-  borderColor: 'rgba(255, 255, 255, 0.2)',
+  borderColor: 'rgba(39, 34, 30, 0.16)',
 });
 
 const cancelButtonText = (scale: number): TextStyle => ({
-  color: '#DEE2D6',
+  color: '#786B5E',
   fontSize: 13.5 * scale,
   fontWeight: '600',
 });
@@ -1104,7 +1104,7 @@ const planCard = (active: boolean, scale: number): ViewStyle => ({
   alignItems: 'center',
   paddingVertical: 16 * scale,
   borderRadius: 16 * scale,
-  backgroundColor: active ? 'rgba(168, 185, 154, 0.14)' : 'rgba(27, 31, 27, 0.45)',
+  backgroundColor: active ? 'rgba(201, 155, 112, 0.14)' : 'rgba(220, 195, 168, 0.45)',
   borderWidth: 1.5,
   borderColor: active ? NutriColors.purple : NutriColors.borderMuted,
 });
@@ -1119,7 +1119,7 @@ const planBadge = (scale: number): ViewStyle => ({
 });
 
 const planBadgeText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 10 * scale,
   fontWeight: '800',
 });
@@ -1131,7 +1131,7 @@ const planName = (scale: number): TextStyle => ({
 });
 
 const planPrice = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '800',
   marginTop: 7 * scale,
@@ -1162,7 +1162,7 @@ const upgradeButton = (scale: number): ViewStyle => ({
   marginTop: 18 * scale,
   overflow: 'hidden',
   borderWidth: 1,
-  borderColor: 'rgba(255, 255, 255, 0.22)',
+  borderColor: 'rgba(152, 107, 73, 0.35)',
 });
 
 const upgradePress: ViewStyle = {
@@ -1172,7 +1172,7 @@ const upgradePress: ViewStyle = {
 };
 
 const upgradeText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 16.5 * scale,
   fontWeight: '700',
 });
@@ -1207,13 +1207,13 @@ const menuIconWrap = (scale: number): ViewStyle => ({
   width: 38 * scale,
   height: 38 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  backgroundColor: 'rgba(201, 155, 112, 0.14)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const menuLabel = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15.5 * scale,
   fontWeight: '600',
   flex: 1,
@@ -1245,7 +1245,7 @@ const sheet = (scale: number): ViewStyle => ({
   borderTopWidth: 1.3,
   borderLeftWidth: 1.3,
   borderRightWidth: 1.3,
-  borderColor: 'rgba(168, 185, 154, 0.45)',
+  borderColor: 'rgba(201, 155, 112, 0.45)',
   borderTopLeftRadius: 26 * scale,
   borderTopRightRadius: 26 * scale,
   paddingHorizontal: 22 * scale,
@@ -1254,7 +1254,7 @@ const sheet = (scale: number): ViewStyle => ({
 });
 
 const sheetTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '700',
 });
@@ -1274,7 +1274,7 @@ const sheetInput = (scale: number): TextStyle => ({
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 16 * scale,
   paddingVertical: 13 * scale,
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15.5 * scale,
 });
 
@@ -1288,7 +1288,7 @@ const sheetButton = (scale: number): ViewStyle => ({
 });
 
 const sheetButtonText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 16 * scale,
   fontWeight: '700',
 });
@@ -1315,7 +1315,7 @@ const settingsItemLabel = (scale: number): TextStyle => ({
 });
 
 const settingsItemValue = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 14 * scale,
   fontWeight: '600',
   maxWidth: 200 * scale,
@@ -1328,13 +1328,13 @@ const settingsLogoutBtn = (scale: number): ViewStyle => ({
   borderRadius: 14 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(201, 120, 106, 0.16)',
+  backgroundColor: 'rgba(183, 111, 96, 0.16)',
   borderWidth: 1,
-  borderColor: 'rgba(201, 120, 106, 0.4)',
+  borderColor: 'rgba(183, 111, 96, 0.4)',
 });
 
 const settingsLogoutText = (scale: number): TextStyle => ({
-  color: '#D08A7C',
+  color: '#B76F60',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1349,7 +1349,7 @@ const modalCloseBtn = (scale: number): ViewStyle => ({
   width: 36 * scale,
   height: 36 * scale,
   borderRadius: 18 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  backgroundColor: 'rgba(39, 34, 30, 0.07)',
   alignItems: 'center',
   justifyContent: 'center',
 });
@@ -1360,10 +1360,10 @@ const recipeHistoryItem = (scale: number): ViewStyle => ({
   paddingVertical: 12 * scale,
   paddingHorizontal: 12 * scale,
   borderRadius: 16 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.04)',
+  backgroundColor: 'rgba(39, 34, 30, 0.04)',
   marginBottom: 10 * scale,
   borderWidth: 1,
-  borderColor: 'rgba(255, 255, 255, 0.06)',
+  borderColor: 'rgba(39, 34, 30, 0.06)',
 });
 
 const recipeHistoryThumb = (scale: number): ImageStyle => ({
@@ -1373,13 +1373,13 @@ const recipeHistoryThumb = (scale: number): ImageStyle => ({
 });
 
 const recipeHistoryPlaceholder = (scale: number): ViewStyle => ({
-  backgroundColor: 'rgba(168, 185, 154, 0.15)',
+  backgroundColor: 'rgba(201, 155, 112, 0.15)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const recipeHistoryTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1391,7 +1391,7 @@ const recipeHistoryMeta = (scale: number): TextStyle => ({
 });
 
 const recipeHistoryKcal = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 14 * scale,
   fontWeight: '700',
   marginLeft: 8 * scale,
@@ -1405,7 +1405,7 @@ const emptyRecipesWrap = (scale: number): ViewStyle => ({
 });
 
 const emptyRecipesTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 17 * scale,
   fontWeight: '700',
   marginTop: 12 * scale,
@@ -1433,7 +1433,7 @@ const emptyRecipesGradient = (scale: number): ViewStyle => ({
 });
 
 const emptyRecipesBtnText = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1459,13 +1459,13 @@ const settingsLinkIconWrap = (scale: number): ViewStyle => ({
   width: 36 * scale,
   height: 36 * scale,
   borderRadius: 11 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  backgroundColor: 'rgba(201, 155, 112, 0.14)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const settingsLinkLabel = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '600',
   flex: 1,
@@ -1476,7 +1476,7 @@ const infoBlock = (scale: number): ViewStyle => ({
 });
 
 const infoHeading = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
   marginBottom: 4 * scale,
@@ -1501,7 +1501,7 @@ const contactMailBtn = (scale: number): ViewStyle => ({
 });
 
 const contactMailText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -1522,7 +1522,7 @@ const payMethodRow = (selected: boolean, scale: number): ViewStyle => ({
   gap: 12 * scale,
   padding: 12 * scale,
   borderRadius: 15 * scale,
-  backgroundColor: selected ? 'rgba(168, 185, 154, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+  backgroundColor: selected ? 'rgba(201, 155, 112, 0.12)' : 'rgba(39, 34, 30, 0.03)',
   borderWidth: 1.3,
   borderColor: selected ? NutriColors.purple : NutriColors.borderMuted,
   marginBottom: 8 * scale,
@@ -1534,11 +1534,11 @@ const payMethodIconWrap = (selected: boolean, scale: number): ViewStyle => ({
   borderRadius: 11 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: selected ? 'rgba(168, 185, 154, 0.25)' : 'rgba(255, 255, 255, 0.05)',
+  backgroundColor: selected ? 'rgba(201, 155, 112, 0.25)' : 'rgba(201, 155, 112, 0.14)',
 });
 
 const payMethodLabel = (scale: number, selected: boolean): TextStyle => ({
-  color: selected ? '#F5F1E8' : '#EBE8DE',
+  color: selected ? '#27221E' : '#786B5E',
   fontSize: 14.5 * scale,
   fontWeight: selected ? '700' : '600',
 });
@@ -1566,11 +1566,11 @@ const payButton = (enabled: boolean, scale: number): ViewStyle => ({
   alignItems: 'center',
   justifyContent: 'center',
   marginTop: 16 * scale,
-  backgroundColor: enabled ? NutriColors.purple : 'rgba(255, 255, 255, 0.06)',
+  backgroundColor: enabled ? NutriColors.purple : 'rgba(39, 34, 30, 0.06)',
 });
 
 const payButtonText = (scale: number): TextStyle => ({
-  color: '#202521',
+  color: '#27221E',
   fontSize: 15.5 * scale,
   fontWeight: '700',
 });

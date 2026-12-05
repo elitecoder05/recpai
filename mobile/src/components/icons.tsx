@@ -69,7 +69,7 @@ export function CheckIcon({ size, color = '#FFFFFF' }: IconProps) {
 
 export function CheckCircleIcon({
   size,
-  circleColor = '#71816A',
+  circleColor = '#788B68',
   checkColor = '#FFFFFF',
 }: {
   size: number;
@@ -308,8 +308,8 @@ export function FlameTileIcon({ size }: IconProps) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Defs>
         <LinearGradient id="flameTileGrad" x1="7" y1="3" x2="17" y2="22" gradientUnits="userSpaceOnUse">
-          <Stop offset="0" stopColor="#A8B99A" />
-          <Stop offset="1" stopColor="#71816A" />
+          <Stop offset="0" stopColor="#C99B70" />
+          <Stop offset="1" stopColor="#986B49" />
         </LinearGradient>
       </Defs>
       <Path
@@ -320,7 +320,7 @@ export function FlameTileIcon({ size }: IconProps) {
   );
 }
 
-export function ProteinIcon({ size, color = '#A8B99A' }: IconProps) {
+export function ProteinIcon({ size, color = '#9B7759' }: IconProps) {
   const sw = 1.9;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -331,7 +331,7 @@ export function ProteinIcon({ size, color = '#A8B99A' }: IconProps) {
   );
 }
 
-export function CarbsIcon({ size, color = '#B9A58A' }: IconProps) {
+export function CarbsIcon({ size, color = '#C49B69' }: IconProps) {
   const sw = 1.9;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -345,7 +345,7 @@ export function CarbsIcon({ size, color = '#B9A58A' }: IconProps) {
   );
 }
 
-export function FatIcon({ size, color = '#C9B393' }: IconProps) {
+export function FatIcon({ size, color = '#A58E78' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -357,7 +357,7 @@ export function FatIcon({ size, color = '#C9B393' }: IconProps) {
   );
 }
 
-export function CrownIcon({ size, color = '#C9B393' }: IconProps) {
+export function CrownIcon({ size, color = '#C68C55' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
       <Path d="M3 7.6L7.4 11L12 4.4L16.6 11L21 7.6L19.4 18.2H4.6L3 7.6Z" />
@@ -366,7 +366,7 @@ export function CrownIcon({ size, color = '#C9B393' }: IconProps) {
   );
 }
 
-export function TrophyIcon({ size, color = '#C9B393' }: IconProps) {
+export function TrophyIcon({ size, color = '#C68C55' }: IconProps) {
   const sw = 1.9;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -387,7 +387,7 @@ export function TrophyIcon({ size, color = '#C9B393' }: IconProps) {
   );
 }
 
-export function UsersIcon({ size, color = '#B9A58A' }: IconProps) {
+export function UsersIcon({ size, color = '#A58E78' }: IconProps) {
   const sw = 1.9;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -467,7 +467,7 @@ export function VerifiedIcon({ size }: IconProps) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 1.8L14.6 3.9L18 3.6L19.1 6.8L22 8.7L20.9 12L22 15.3L19.1 17.2L18 20.4L14.6 20.1L12 22.2L9.4 20.1L6 20.4L4.9 17.2L2 15.3L3.1 12L2 8.7L4.9 6.8L6 3.6L9.4 3.9L12 1.8Z"
-        fill="#71816A"
+        fill="#986B49"
       />
       <Path
         d="M8.4 12.2L11 14.8L15.6 9.6"
@@ -526,7 +526,7 @@ export function PlateCutleryIcon({ size, color = '#FFFFFF' }: IconProps) {
   );
 }
 
-export function SparkleIcon({ size, color = '#B9A58A' }: IconProps) {
+export function SparkleIcon({ size, color = '#C49B69' }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
       <Path d="M12 2.4L13.9 8.6L20 10.5L13.9 12.4L12 18.6L10.1 12.4L4 10.5L10.1 8.6L12 2.4Z" />
@@ -538,10 +538,10 @@ export function SparkleIcon({ size, color = '#B9A58A' }: IconProps) {
 export function IngredientDotIcon({ size }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Circle cx="12" cy="12" r="10" fill="rgba(168, 185, 154, 0.2)" />
+      <Circle cx="12" cy="12" r="10" fill="rgba(201, 155, 112, 0.2)" />
       <Path
         d="M12 5.6C14.1 8.4 15.2 10.4 15.2 12.1C15.2 14.4 13.8 16.2 12 16.2C10.2 16.2 8.8 14.4 8.8 12.1C8.8 10.4 9.9 8.4 12 5.6Z"
-        fill="#A8B99A"
+        fill="#C99B70"
       />
     </Svg>
   );

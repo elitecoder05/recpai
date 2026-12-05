@@ -104,11 +104,11 @@ export default function ScanOptionsScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 * scale }}>
         <View style={headerRow(scale)}>
           <Pressable onPress={() => router.back()} style={backButton(scale)}>
-            <ArrowLeftIcon size={24 * scale} />
+            <ArrowLeftIcon size={24 * scale} color="#27221E" />
           </Pressable>
           <Text style={headerTitle(scale)}>Recipe Setup</Text>
           <View style={backButton(scale)} />
@@ -119,7 +119,7 @@ export default function ScanOptionsScreen() {
             <Image source={{ uri: scanFlow.imageUri }} style={detectedImage(scale)} contentFit="cover" />
           ) : (
             <View style={[detectedImage(scale), detectedPlaceholder(scale)]}>
-              <UtensilsIcon size={30 * scale} color={NutriColors.purple} />
+              <UtensilsIcon size={30 * scale} color={NutriColors.primaryDeep} />
             </View>
           )}
           <View style={styles.detectedText}>
@@ -130,7 +130,7 @@ export default function ScanOptionsScreen() {
               </Text>
             </View>
             {assessing ? (
-              <ActivityIndicator color={NutriColors.purple} style={{ marginTop: 10 * scale }} />
+              <ActivityIndicator color={NutriColors.primaryDeep} style={{ marginTop: 10 * scale }} />
             ) : (
               <>
                 <Text style={detectedName(scale)} numberOfLines={2}>
@@ -148,7 +148,7 @@ export default function ScanOptionsScreen() {
             <View key={`${item}-${index}`} style={ingredientTag(scale)}>
               <Text style={ingredientTagText(scale)}>{item}</Text>
               <Pressable onPress={() => removeItem(index)} style={removeTagBtn(scale)}>
-                <CloseIcon size={14 * scale} color="#C6D0BA" />
+                <CloseIcon size={14 * scale} color="#986B49" />
               </Pressable>
             </View>
           ))}
@@ -187,7 +187,7 @@ export default function ScanOptionsScreen() {
                 ]}>
                 {selected ? (
                   <LinearGradient
-                    colors={['#A8B99A', '#71816A']}
+                    colors={['#D6B28C', '#986B49']}
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
                     style={[StyleSheet.absoluteFill, { borderRadius: 14 * scale }]}
@@ -196,7 +196,7 @@ export default function ScanOptionsScreen() {
                 <Text style={[chipText(scale, selected), selected && styles.chipTextSelected]}>
                   {item}
                 </Text>
-                {selected ? <CheckIcon size={15 * scale} color="#202521" /> : null}
+                {selected ? <CheckIcon size={15 * scale} color="#27221E" /> : null}
               </Pressable>
             );
           })}
@@ -205,7 +205,7 @@ export default function ScanOptionsScreen() {
         <Text style={sectionLabel(scale)}>Servings (People to cook for)</Text>
         <View style={servingsCard(scale)}>
           <View style={servingsIconWrap(scale)}>
-            <UtensilsIcon size={26 * scale} color={NutriColors.purple} />
+            <UtensilsIcon size={26 * scale} color={NutriColors.primaryDeep} />
           </View>
           <View style={styles.servingsText}>
             <Text style={servingsValue(scale)}>{servings}</Text>
@@ -215,12 +215,12 @@ export default function ScanOptionsScreen() {
             <Pressable
               onPress={() => setServings((value) => Math.max(1, value - 1))}
               style={stepperButton(scale, servings <= 1)}>
-              <MinusIcon size={18 * scale} color={servings <= 1 ? NutriColors.textFaint : '#F5F1E8'} />
+              <MinusIcon size={18 * scale} color={servings <= 1 ? NutriColors.textFaint : '#27221E'} />
             </Pressable>
             <Pressable
               onPress={() => setServings((value) => Math.min(12, value + 1))}
               style={stepperButton(scale, servings >= 12)}>
-              <PlusIcon size={18 * scale} color={servings >= 12 ? NutriColors.textFaint : '#F5F1E8'} />
+              <PlusIcon size={18 * scale} color={servings >= 12 ? NutriColors.textFaint : '#27221E'} />
             </Pressable>
           </View>
         </View>
@@ -254,7 +254,7 @@ const styles = {
     flex: 1,
   } as ViewStyle,
   chipTextSelected: {
-    color: '#202521',
+    color: '#27221E',
   } as TextStyle,
   servingsText: {
     flex: 1,
@@ -281,7 +281,7 @@ const backButton = (scale: number): ViewStyle => ({
 });
 
 const headerTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 18 * scale,
   fontWeight: '700',
 });
@@ -303,7 +303,7 @@ const detectedImage = (scale: number): ImageStyle => ({
   width: 74 * scale,
   height: 74 * scale,
   borderRadius: 18 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  backgroundColor: 'rgba(39, 34, 30, 0.05)',
 });
 
 const detectedPlaceholder = (scale: number): ViewStyle => ({
@@ -319,7 +319,7 @@ const detectedChip = (scale: number): ViewStyle => ({
   paddingHorizontal: 9 * scale,
   paddingVertical: 3.5 * scale,
   borderRadius: 9 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.12)',
+  backgroundColor: 'rgba(201, 155, 112, 0.12)',
   marginBottom: 6 * scale,
 });
 
@@ -330,13 +330,13 @@ const detectedChipText = (scale: number): TextStyle => ({
 });
 
 const detectedName = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 16 * scale,
   fontWeight: '700',
 });
 
 const sectionLabel = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 16 * scale,
   fontWeight: '700',
   marginHorizontal: 26 * scale,
@@ -358,13 +358,13 @@ const ingredientTag = (scale: number): ViewStyle => ({
   paddingHorizontal: 12 * scale,
   paddingVertical: 7 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.14)',
+  backgroundColor: 'rgba(201, 155, 112, 0.14)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.35)',
+  borderColor: 'rgba(201, 155, 112, 0.35)',
 });
 
 const ingredientTagText = (scale: number): TextStyle => ({
-  color: '#EBE8DE',
+  color: '#27221E',
   fontSize: 13.5 * scale,
   fontWeight: '600',
 });
@@ -373,7 +373,7 @@ const removeTagBtn = (scale: number): ViewStyle => ({
   width: 18 * scale,
   height: 18 * scale,
   borderRadius: 9 * scale,
-  backgroundColor: 'rgba(255, 255, 255, 0.12)',
+  backgroundColor: 'rgba(39, 34, 30, 0.08)',
   alignItems: 'center',
   justifyContent: 'center',
 });
@@ -399,7 +399,7 @@ const addIngredientInput = (scale: number): TextStyle => ({
   borderWidth: 1,
   borderColor: NutriColors.borderMuted,
   paddingHorizontal: 14 * scale,
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 14 * scale,
 });
 
@@ -410,13 +410,13 @@ const addIngredientButton = (scale: number): ViewStyle => ({
   height: 46 * scale,
   paddingHorizontal: 16 * scale,
   borderRadius: 14 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.22)',
+  backgroundColor: 'rgba(201, 155, 112, 0.22)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.5)',
+  borderColor: 'rgba(201, 155, 112, 0.5)',
 });
 
 const addIngredientButtonText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 14 * scale,
   fontWeight: '700',
 });
@@ -443,7 +443,7 @@ const chip = (scale: number, selected: boolean): ViewStyle => ({
 });
 
 const chipText = (scale: number, selected: boolean): TextStyle => ({
-  color: selected ? '#F5F1E8' : NutriColors.textDim,
+  color: selected ? '#27221E' : NutriColors.textDim,
   fontSize: 14 * scale,
   fontWeight: selected ? '700' : '600',
 });
@@ -464,13 +464,13 @@ const servingsIconWrap = (scale: number): ViewStyle => ({
   width: 48 * scale,
   height: 48 * scale,
   borderRadius: 16 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.14)',
+  backgroundColor: 'rgba(201, 155, 112, 0.14)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const servingsValue = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 22 * scale,
   fontWeight: '800',
 });
@@ -492,9 +492,9 @@ const stepperButton = (scale: number, disabled: boolean): ViewStyle => ({
   borderRadius: 14 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: disabled ? 'rgba(255, 255, 255, 0.03)' : 'rgba(168, 185, 154, 0.18)',
+  backgroundColor: disabled ? 'rgba(39, 34, 30, 0.04)' : 'rgba(201, 155, 112, 0.18)',
   borderWidth: 1,
-  borderColor: disabled ? NutriColors.borderMuted : 'rgba(168, 185, 154, 0.45)',
+  borderColor: disabled ? NutriColors.borderMuted : 'rgba(201, 155, 112, 0.45)',
 });
 
 const footerWrap = (scale: number): ViewStyle => ({

@@ -32,7 +32,7 @@ import {
   UtensilsIcon,
 } from '@/components/icons';
 import { api, type Recipe } from '@/lib/api';
-import { scaleNutrition, scaleQuantity } from '@/lib/recipe-scaler';
+import { scaleQuantity } from '@/lib/recipe-scaler';
 
 export default function RecipeDetailScreen() {
   const { scale } = useAppFrame();
@@ -72,7 +72,6 @@ export default function RecipeDetailScreen() {
 
   const baseServings = recipe?.servings || 1;
   const scaleFactor = currentServings / baseServings;
-  const scaledNutrition = recipe ? scaleNutrition(recipe.nutrition, scaleFactor) : null;
 
   async function logAsMeal() {
     if (!recipe || loggingMeal || mealLogged) return;
@@ -91,16 +90,16 @@ export default function RecipeDetailScreen() {
   if (loading) {
     return (
       <View style={[styles.root, loaderStyle]}>
-        <StatusBar style="light" />
-        <ActivityIndicator size="large" color={NutriColors.purple} />
+        <StatusBar style="dark" />
+        <ActivityIndicator size="large" color={NutriColors.primaryDeep} />
       </View>
     );
   }
 
-  if (!recipe || !scaledNutrition) {
+  if (!recipe) {
     return (
       <View style={[styles.root, loaderStyle]}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <Text style={emptyText(scale)}>Recipe not found.</Text>
         <Pressable onPress={() => router.back()} style={retryButton(scale)}>
           <Text style={retryText(scale)}>Go back</Text>
@@ -111,14 +110,14 @@ export default function RecipeDetailScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <View style={heroWrap}>
           {recipe.imageUrl ? (
             <Image source={{ uri: recipe.imageUrl }} style={heroImage(scale)} contentFit="cover" />
           ) : (
             <View style={[heroImage(scale), heroPlaceholder(scale)]}>
-              <UtensilsIcon size={54 * scale} color={NutriColors.purple} />
+              <UtensilsIcon size={54 * scale} color={NutriColors.primaryDeep} />
             </View>
           )}
           <View style={heroButtons(scale)}>
@@ -150,7 +149,7 @@ export default function RecipeDetailScreen() {
           <View style={servingsCard(scale)}>
             <View style={servingsCardHeader(scale)}>
               <View style={servingsIconWrap(scale)}>
-                <UtensilsIcon size={20 * scale} color={NutriColors.purple} />
+                <UtensilsIcon size={20 * scale} color={NutriColors.primaryDeep} />
               </View>
               <View style={styles.servingsHeaderText}>
                 <Text style={servingsCardTitle(scale)}>Scalable Servings</Text>
@@ -162,21 +161,23 @@ export default function RecipeDetailScreen() {
                 <Pressable
                   onPress={() => setCurrentServings((s) => Math.max(1, s - 1))}
                   style={stepperBtn(scale, currentServings <= 1)}>
-                  <MinusIcon size={16 * scale} color={currentServings <= 1 ? NutriColors.textFaint : '#F5F1E8'} />
+                  <MinusIcon size={16 * scale} color={currentServings <= 1 ? NutriColors.textFaint : '#27221E'} />
                 </Pressable>
                 <Text style={stepperVal(scale)}>{currentServings}</Text>
                 <Pressable
                   onPress={() => setCurrentServings((s) => Math.min(12, s + 1))}
                   style={stepperBtn(scale, currentServings >= 12)}>
-                  <PlusIcon size={16 * scale} color={currentServings >= 12 ? NutriColors.textFaint : '#F5F1E8'} />
+                  <PlusIcon size={16 * scale} color={currentServings >= 12 ? NutriColors.textFaint : '#27221E'} />
                 </Pressable>
               </View>
             </View>
             {scaleFactor !== 1 ? (
               <View style={scalingBadge(scale)}>
-                <SparkleIcon size={13 * scale} color="#C6D0BA" />
+                <SparkleIcon size={13 * scale} color="#C49B69" />
                 <Text style={scalingBadgeText(scale)}>
-                  Scaled {scaleFactor.toFixed(1).replace(/\.0$/, '')}x from original {baseServings}-person portion.
+                  Ingredient quantities scaled{' '}
+                  {scaleFactor.toFixed(1).replace(/\.0$/, '')}x for {currentServings}{' '}
+                  {currentServings === 1 ? 'person' : 'people'}. Nutrition shown per person.
                 </Text>
               </View>
             ) : null}
@@ -185,22 +186,22 @@ export default function RecipeDetailScreen() {
           <View style={tilesRow(scale)}>
             <View style={tile(scale)}>
               <FlameTileIcon size={26 * scale} />
-              <Text style={tileValue(scale)}>{scaledNutrition.calories}</Text>
+              <Text style={tileValue(scale)}>{recipe.nutrition.calories}</Text>
               <Text style={tileUnit(scale)}>kcal</Text>
             </View>
             <View style={tile(scale)}>
               <ProteinIcon size={26 * scale} />
-              <Text style={tileValue(scale)}>{scaledNutrition.protein}g</Text>
+              <Text style={tileValue(scale)}>{recipe.nutrition.protein}g</Text>
               <Text style={tileUnit(scale)}>protein</Text>
             </View>
             <View style={tile(scale)}>
               <CarbsIcon size={26 * scale} />
-              <Text style={tileValue(scale)}>{scaledNutrition.carbs}g</Text>
+              <Text style={tileValue(scale)}>{recipe.nutrition.carbs}g</Text>
               <Text style={tileUnit(scale)}>carbs</Text>
             </View>
             <View style={tile(scale)}>
               <FatIcon size={26 * scale} />
-              <Text style={tileValue(scale)}>{scaledNutrition.fat}g</Text>
+              <Text style={tileValue(scale)}>{recipe.nutrition.fat}g</Text>
               <Text style={tileUnit(scale)}>fat</Text>
             </View>
           </View>
@@ -288,16 +289,12 @@ export default function RecipeDetailScreen() {
           <View style={savedBadge(scale)}>
             <CheckCircleIcon size={22 * scale} circleColor={NutriColors.green} />
             <Text style={savedBadgeText(scale)}>
-              Logged to Today&apos;s Meals ({currentServings} {currentServings === 1 ? 'serving' : 'servings'})
+              Logged to Today&apos;s Meals (1 serving per person)
             </Text>
           </View>
         ) : (
           <GradientButton
-            label={
-              loggingMeal
-                ? 'Logging to Meals…'
-                : `Log as Today's Meal (${currentServings} ${currentServings === 1 ? 'serving' : 'servings'})`
-            }
+            label={loggingMeal ? 'Logging to Meals…' : "Log as Today's Meal"}
             onPress={logAsMeal}
             disabled={loggingMeal}
           />
@@ -332,13 +329,13 @@ const retryButton = (scale: number): ViewStyle => ({
   paddingHorizontal: 26 * scale,
   paddingVertical: 12 * scale,
   borderRadius: 14 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.16)',
+  backgroundColor: 'rgba(201, 155, 112, 0.16)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.5)',
+  borderColor: 'rgba(201, 155, 112, 0.5)',
 });
 
 const retryText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
@@ -374,7 +371,7 @@ const circleButton = (scale: number): ViewStyle => ({
   borderRadius: 15 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(32, 37, 33, 0.55)',
+  backgroundColor: 'rgba(39, 34, 30, 0.55)',
   borderWidth: 1,
   borderColor: 'rgba(255, 255, 255, 0.18)',
 });
@@ -385,7 +382,7 @@ const bodyWrap = (scale: number): ViewStyle => ({
 });
 
 const title = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 27 * scale,
   fontWeight: '800',
   letterSpacing: -0.4,
@@ -402,13 +399,13 @@ const tagChip = (scale: number, variant: number): ViewStyle => ({
   paddingHorizontal: 12 * scale,
   paddingVertical: 5 * scale,
   borderRadius: 12 * scale,
-  backgroundColor: variant === 0 ? 'rgba(168, 185, 154, 0.16)' : 'rgba(255, 255, 255, 0.06)',
+  backgroundColor: variant === 0 ? 'rgba(201, 155, 112, 0.16)' : 'rgba(39, 34, 30, 0.05)',
   borderWidth: 1,
-  borderColor: variant === 0 ? 'rgba(168, 185, 154, 0.4)' : 'rgba(255, 255, 255, 0.1)',
+  borderColor: variant === 0 ? 'rgba(201, 155, 112, 0.4)' : 'rgba(39, 34, 30, 0.1)',
 });
 
 const tagText = (scale: number, variant: number): TextStyle => ({
-  color: variant === 0 ? '#C6D0BA' : NutriColors.textDim,
+  color: variant === 0 ? '#986B49' : NutriColors.textDim,
   fontSize: 12.5 * scale,
   fontWeight: '600',
 });
@@ -417,9 +414,9 @@ const servingsCard = (scale: number): ViewStyle => ({
   marginTop: 18 * scale,
   padding: 16 * scale,
   borderRadius: 18 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.08)',
+  backgroundColor: 'rgba(201, 155, 112, 0.08)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.28)',
+  borderColor: 'rgba(201, 155, 112, 0.28)',
 });
 
 const servingsCardHeader = (scale: number): ViewStyle => ({
@@ -432,19 +429,19 @@ const servingsIconWrap = (scale: number): ViewStyle => ({
   width: 40 * scale,
   height: 40 * scale,
   borderRadius: 13 * scale,
-  backgroundColor: 'rgba(168, 185, 154, 0.16)',
+  backgroundColor: 'rgba(201, 155, 112, 0.16)',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const servingsCardTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 15 * scale,
   fontWeight: '700',
 });
 
 const servingsCardSubtitle = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 12.5 * scale,
   fontWeight: '500',
   marginTop: 2 * scale,
@@ -468,11 +465,11 @@ const stepperBtn = (scale: number, disabled: boolean): ViewStyle => ({
   borderRadius: 10 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: disabled ? 'transparent' : 'rgba(168, 185, 154, 0.22)',
+  backgroundColor: disabled ? 'transparent' : 'rgba(201, 155, 112, 0.22)',
 });
 
 const stepperVal = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 16 * scale,
   fontWeight: '800',
   minWidth: 24 * scale,
@@ -486,11 +483,11 @@ const scalingBadge = (scale: number): ViewStyle => ({
   marginTop: 10 * scale,
   paddingTop: 10 * scale,
   borderTopWidth: 1,
-  borderTopColor: 'rgba(168, 185, 154, 0.18)',
+  borderTopColor: 'rgba(201, 155, 112, 0.18)',
 });
 
 const scalingBadgeText = (scale: number): TextStyle => ({
-  color: '#DCE2D2',
+  color: '#786B5E',
   fontSize: 12 * scale,
   fontWeight: '500',
   flex: 1,
@@ -515,7 +512,7 @@ const tile = (scale: number): ViewStyle => ({
 });
 
 const tileValue = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 18 * scale,
   fontWeight: '800',
   marginTop: 8 * scale,
@@ -545,7 +542,7 @@ const chevronWrap = (open: boolean, scale: number): ViewStyle => ({
 });
 
 const sectionTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
+  color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '700',
 });
@@ -573,7 +570,7 @@ const ingredientRow = (scale: number, last: boolean): ViewStyle => ({
 });
 
 const ingredientName = (scale: number): TextStyle => ({
-  color: '#EBE8DE',
+  color: '#27221E',
   fontSize: 15.5 * scale,
   fontWeight: '500',
   flex: 1,
@@ -591,19 +588,19 @@ const stepNumber = (scale: number): ViewStyle => ({
   borderRadius: 14 * scale,
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: 'rgba(168, 185, 154, 0.18)',
+  backgroundColor: 'rgba(201, 155, 112, 0.18)',
   borderWidth: 1,
-  borderColor: 'rgba(168, 185, 154, 0.5)',
+  borderColor: 'rgba(201, 155, 112, 0.5)',
 });
 
 const stepNumberText = (scale: number): TextStyle => ({
-  color: '#C6D0BA',
+  color: '#986B49',
   fontSize: 13.5 * scale,
   fontWeight: '700',
 });
 
 const stepBodyText = (scale: number): TextStyle => ({
-  color: '#DEE2D6',
+  color: '#786B5E',
   fontSize: 14.5 * scale,
   lineHeight: 21 * scale,
   flex: 1,
@@ -617,7 +614,7 @@ const footerWrap = (scale: number): ViewStyle => ({
   paddingHorizontal: 26 * scale,
   paddingBottom: 28 * scale,
   paddingTop: 14 * scale,
-  backgroundColor: 'rgba(32, 37, 33, 0.96)',
+  backgroundColor: 'rgba(247, 235, 221, 0.96)',
   borderTopWidth: 1,
   borderTopColor: NutriColors.divider,
 });
@@ -629,9 +626,9 @@ const savedBadge = (scale: number): ViewStyle => ({
   gap: 10 * scale,
   height: 62 * scale,
   borderRadius: 19 * scale,
-  backgroundColor: 'rgba(157, 187, 152, 0.12)',
+  backgroundColor: 'rgba(120, 139, 104, 0.12)',
   borderWidth: 1,
-  borderColor: 'rgba(157, 187, 152, 0.45)',
+  borderColor: 'rgba(120, 139, 104, 0.45)',
 });
 
 const savedBadgeText = (scale: number): TextStyle => ({

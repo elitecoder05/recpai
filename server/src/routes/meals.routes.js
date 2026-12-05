@@ -9,7 +9,7 @@ import { User } from '../models/User.js';
 const router = Router();
 
 router.post('/log', requireAuth, async (req, res) => {
-  const { recipeId, servings, date } = req.body || {};
+  const { recipeId, date } = req.body || {};
 
   const recipe = await Recipe.findById(recipeId);
   if (!recipe) {
@@ -21,19 +21,18 @@ router.post('/log', requireAuth, async (req, res) => {
     return res.status(404).json({ message: 'User not found.' });
   }
 
-  const portions = Math.min(12, Math.max(1, Number(servings) || recipe.servings || 1));
-  const multiplier = portions / (recipe.servings || 1);
-
+  // Daily logs track one person's intake, so nutrition is stored per-serving
+  // regardless of how many people the recipe was cooked for.
   const meal = {
     recipeId: recipe.id || recipe._id,
     title: recipe.title,
     cuisine: recipe.cuisine || 'Balanced',
     imageUrl: recipe.imageUrl || '',
-    servings: portions,
-    calories: Math.round((recipe.nutrition?.calories || 0) * multiplier),
-    protein: Math.round((recipe.nutrition?.protein || 0) * multiplier),
-    carbs: Math.round((recipe.nutrition?.carbs || 0) * multiplier),
-    fat: Math.round((recipe.nutrition?.fat || 0) * multiplier),
+    servings: 1,
+    calories: Math.round(recipe.nutrition?.calories || 0),
+    protein: Math.round(recipe.nutrition?.protein || 0),
+    carbs: Math.round(recipe.nutrition?.carbs || 0),
+    fat: Math.round(recipe.nutrition?.fat || 0),
     createdAt: new Date(),
   };
 

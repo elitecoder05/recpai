@@ -35,7 +35,7 @@ export function NutritionTabs({ active, onChange }: NutritionTabsProps) {
             ]}>
             {selected ? (
               <LinearGradient
-                colors={['#A8B99A', '#71816A']}
+                colors={['#D6B28C', '#986B49']}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
                 style={tabFill(scale, true)}>
@@ -81,7 +81,7 @@ function tabFill(scale: number, selected: boolean): ViewStyle {
 
 function text(scale: number): TextStyle {
   return {
-    color: '#E6E5DB',
+    color: '#786B5E',
     fontSize: 15 * scale,
     fontWeight: '500',
   };
@@ -89,7 +89,7 @@ function text(scale: number): TextStyle {
 
 function textSelected(scale: number): TextStyle {
   return {
-    color: '#202521',
+    color: '#F7EBDD',
     fontSize: 15.5 * scale,
     fontWeight: '600',
   };
@@ -97,13 +97,13 @@ function textSelected(scale: number): TextStyle {
 
 const styles = {
   tabInactive: {
-    backgroundColor: 'rgba(44, 51, 45, 0.9)',
+    backgroundColor: 'rgba(247, 235, 221, 0.9)',
     borderWidth: 1.2,
-    borderColor: '#526052',
+    borderColor: '#DCC3A8',
   } as ViewStyle,
   tabActive: {
-    shadowColor: NutriColors.purple,
-    shadowOpacity: 0.5,
+    shadowColor: NutriColors.primaryDeep,
+    shadowOpacity: 0.35,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 5 },
     elevation: 8,

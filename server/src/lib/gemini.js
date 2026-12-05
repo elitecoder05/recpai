@@ -450,8 +450,6 @@ function buildFallbackRecipe(input, options = {}) {
         ? manualItems
         : preset.items;
 
-  const multiplier = servings / 2;
-
   return {
     detectedItem: detectedItems[0],
     detectedItems,
@@ -468,11 +466,11 @@ function buildFallbackRecipe(input, options = {}) {
     steps: preset.steps,
     tips: preset.tips,
     nutrition: {
-      calories: Math.round(preset.calories * multiplier),
-      protein: Math.round(preset.protein * multiplier),
-      carbs: Math.round(preset.carbs * multiplier),
-      fat: Math.round(preset.fat * multiplier),
-      fiber: Math.round(preset.fiber * multiplier),
+      calories: preset.calories,
+      protein: preset.protein,
+      carbs: preset.carbs,
+      fat: preset.fat,
+      fiber: preset.fiber,
     },
     scanSummary: options.scanSummary || `Detected fresh ingredients suitable for a healthy ${cuisine} dish.`,
     scanConfidence: toNumber(options.scanConfidence, 0.88),
@@ -692,7 +690,7 @@ Rules:
 - Ingredients must have realistic quantities for ${servings} servings.
 - groceries is the shopping list: what to buy and how much, in pack sizes people actually buy (e.g. "500 g", "1 pc", "1 small bottle"). It must contain between 5 and 10 products (add staple items like oil, salt, or spices when needed to reach 5).
 - steps must be clear numbered cooking instructions with timings.
-- nutrition must be a realistic per-serving estimate.
+- nutrition must be a realistic estimate for ONE person's single serving (one plate) of this recipe, regardless of the servings count — never the total for all servings.
 - prepTimeMinutes is total time from prep to plate.
 - scanSummary briefly explains what was detected from the image.
 - scanConfidence is between 0 and 1.

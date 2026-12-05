@@ -59,14 +59,3 @@ function formatScaledNumber(num: number): string {
   return rounded.toFixed(1).replace(/\.0$/, '');
 }
 
-export function scaleNutrition(
-  nutrition: { calories: number; protein: number; carbs: number; fat: number },
-  factor: number
-) {
-  return {
-    calories: Math.round(nutrition.calories * factor),
-    protein: Math.round(nutrition.protein * factor),
-    carbs: Math.round(nutrition.carbs * factor),
-    fat: Math.round(nutrition.fat * factor),
-  };
-}

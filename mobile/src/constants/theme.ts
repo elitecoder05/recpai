@@ -9,18 +9,18 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#202521',
-    background: '#F5F1E8',
-    backgroundElement: '#FFFFFF',
-    backgroundSelected: '#E8E1D5',
-    textSecondary: '#6B6F62',
+    text: '#27221E',
+    background: '#F0DFCA',
+    backgroundElement: '#F7EBDD',
+    backgroundSelected: '#F4E5D2',
+    textSecondary: '#786B5E',
   },
   dark: {
-    text: '#F5F1E8',
-    background: '#202521',
-    backgroundElement: '#2C332D',
-    backgroundSelected: '#39443A',
-    textSecondary: '#A8B39E',
+    text: '#F0DFCA',
+    background: '#27221E',
+    backgroundElement: '#332C25',
+    backgroundSelected: '#4A3D31',
+    textSecondary: '#A18E7C',
   },
 } as const;
 
@@ -65,37 +65,39 @@ export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
 
 /**
- * App palette ("Soft Beige" RecpAI brand theme).
- * Brand colours: Warm Ivory #F5F1E8, Deep Charcoal #202521, Muted Olive #71816A,
- * Soft Sand #B9A58A, Pure White #FFFFFF.
+ * App palette ("Warm Earth" RecpAI brand theme).
+ * Brand colours: Warm Cream #F0DFCA, Soft Ivory #F7EBDD, Caramel Brown #C99B70,
+ * Earth Brown #986B49, Sand Beige #DCC3A8, Charcoal #27221E.
  * `NutriColors` in constants/nutri.ts aliases these tokens so every screen
  * picks them up centrally.
  */
 export const theme = {
   palette: {
-    bg: '#202521',
-    navy: '#1B1F1B',
-    card: '#2C332D',
-    input: '#39443A',
-    borderPrimary: '#A8B99A',
-    borderMuted: '#526052',
-    divider: '#3A443A',
-    primary: '#A8B99A',
-    primaryDeep: '#71816A',
-    blue: '#B9A58A',
-    teal: '#8FA47F',
-    green: '#9DBB98',
-    amber: '#C9B393',
-    text: '#F5F1E8',
-    textDim: '#C2C8B9',
-    textFaint: '#8E9889',
-    track: '#39443A',
+    bg: '#F0DFCA',
+    navy: '#E8D3B9',
+    card: '#F7EBDD',
+    input: '#F4E5D2',
+    borderPrimary: '#C99B70',
+    borderMuted: '#DCC3A8',
+    divider: '#E3D2B9',
+    primary: '#C99B70',
+    primaryDeep: '#986B49',
+    blue: '#C49B69',
+    teal: '#A58E78',
+    green: '#788B68',
+    amber: '#C68C55',
+    protein: '#9B7759',
+    error: '#B76F60',
+    text: '#27221E',
+    textDim: '#786B5E',
+    textFaint: '#A18E7C',
+    track: '#E4D2B8',
   },
   gradients: {
-    primary: ['#A8B99A', '#71816A'],
-    banner: ['#71816A', '#A8B99A'],
-    ring: ['#71816A', '#C6D0BA'],
-    success: ['#9DBB98', '#6E8A69'],
+    primary: ['#D6B28C', '#986B49'],
+    banner: ['#986B49', '#C99B70'],
+    ring: ['#C99B70', '#D6B28C'],
+    success: ['#788B68', '#5E7350'],
   },
 } as const;
 
