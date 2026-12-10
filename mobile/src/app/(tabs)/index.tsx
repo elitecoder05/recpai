@@ -24,6 +24,7 @@ import {
 import { useAppFrame } from '@/hooks/use-app-frame';
 import { api, type LoggedMeal, type NutritionSummary } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { toLocalDateString } from '@/lib/dates';
 
 import { CalorieProgressRing } from '@/components/dashboard/CalorieProgressRing';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
@@ -42,13 +43,6 @@ import {
 
 function niceMax(target: number, stepBase: number) {
   return Math.max(stepBase, Math.ceil(target / stepBase) * stepBase);
-}
-
-function toLocalDateString(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
 }
 
 export default function DashboardScreen() {

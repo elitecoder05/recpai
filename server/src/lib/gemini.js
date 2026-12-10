@@ -1,5 +1,3 @@
-import { enrichNutritionFromOpenFoodFacts } from './nutrition.js';
-
 const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
 const GEMINI_MODEL = String(process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
 const GEMINI_IMAGE_MODEL = String(process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image').trim();
@@ -741,24 +739,12 @@ Return valid JSON only.
     const rawRecipe = JSON.parse(normalizeTextPayload(text));
     let recipe = sanitizeRecipe(rawRecipe, input, generationOptions);
 
-    const nutritionItems = recipe.detectedItems?.length > 0
-      ? recipe.detectedItems
-      : [recipe.detectedItem, ...recipe.ingredients.map((item) => item.name)].filter(Boolean);
-
-    const [enriched, aiImage] = await Promise.allSettled([
-      enrichNutritionFromOpenFoodFacts(nutritionItems, recipe.nutrition),
+    // Nutrition stays as Gemini's per-serving estimate. Open Food Facts returns
+    // values per 100 g, which cannot be blended into per-serving totals without
+    // portion weights, so it is no longer applied here.
+    const [aiImage] = await Promise.allSettled([
       generateDishImage(recipe.title, recipe.cuisine, recipe.category),
     ]);
-
-    if (enriched.status === 'fulfilled' && enriched.value?.source === 'open-food-facts') {
-      recipe = {
-        ...recipe,
-        nutrition: enriched.value.nutrition,
-        nutritionSource: enriched.value.source,
-        nutritionMatchedItems: enriched.value.matchedItems,
-        tips: [...recipe.tips, 'Nutrition values were cross-checked with Open Food Facts product data.'],
-      };
-    }
 
     if (aiImage.status === 'fulfilled' && aiImage.value) {
       recipe = { ...recipe, imageUrl: aiImage.value };

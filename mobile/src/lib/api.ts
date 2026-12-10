@@ -2,6 +2,8 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
+import { toLocalDateString } from './dates';
+
 // On a physical device "localhost" is the phone itself — during development,
 // point localhost API URLs at the host serving the app (Metro) instead.
 function resolveApiBase(): string {
@@ -306,11 +308,11 @@ export const api = {
 
   deleteRecipe: (id: string) => request<{ ok: boolean }>('DELETE', `/recipes/${id}`),
 
-  logMeal: (recipeId: string, servings: number) =>
+  logMeal: (recipeId: string, servings: number, date: string = toLocalDateString(new Date())) =>
     request<{ log: { totals: { calories: number; protein: number; carbs: number; fat: number } }; points: number }>(
       'POST',
       '/meals/log',
-      { recipeId, servings }
+      { recipeId, servings, date }
     ),
 
   nutritionSummary: (date?: string) =>
