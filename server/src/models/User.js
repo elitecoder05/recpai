@@ -12,6 +12,15 @@ const goalsSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const bodySchema = new mongoose.Schema(
+  {
+    age: { type: Number },
+    heightCm: { type: Number },
+    weightKg: { type: Number },
+  },
+  { _id: false }
+);
+
 const subscriptionSchema = new mongoose.Schema(
   {
     plan: { type: String, enum: ['free', 'monthly', 'yearly'], default: 'free' },
@@ -46,6 +55,7 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, default: '' },
     goals: { type: goalsSchema, default: () => ({}) },
+    body: { type: bodySchema, default: () => ({}) },
     subscription: { type: subscriptionSchema, default: () => ({}) },
     streak: { type: streakSchema, default: () => ({}) },
     points: { type: Number, default: 0 },
@@ -59,6 +69,7 @@ const userSchema = new mongoose.Schema(
 const MongooseUser = mongoose.model('User', userSchema);
 const StoreUser = createStoreModel('users', {
   goals: { calories: 2000, protein: 120, carbs: 250, fat: 70 },
+  body: {},
   subscription: { plan: 'free' },
   streak: { current: 0, longest: 0, lastActiveDate: '' },
   points: 0,

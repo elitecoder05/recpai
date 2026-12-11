@@ -639,3 +639,25 @@ export function ScanNavIcon({ size, color = '#FFFFFF' }: IconProps) {
   );
 }
 
+export function SearchIcon({ size, color = '#FFFFFF' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="11" cy="11" r="6.6" stroke={color} strokeWidth="2" />
+      <Path d="M16.2 16.2L20.4 20.4" stroke={color} strokeWidth="2" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+export function MicIcon({ size, color = '#FFFFFF' }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Rect x="9" y="3" width="6" height="11" rx="3" stroke={color} strokeWidth="1.9" />
+      <Path
+        d="M5.8 11.2C5.8 14.6 8.6 17.4 12 17.4C15.4 17.4 18.2 14.6 18.2 11.2M12 17.4V20.6M8.9 20.6H15.1"
+        stroke={color}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}

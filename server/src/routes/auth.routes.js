@@ -16,9 +16,22 @@ function createSessionPayload(user, token) {
       name: user.name,
       email: user.email,
       goals: user.goals,
+      body: normalizeBody(user.body),
       subscription: user.subscription,
       points: user.points,
     },
+  };
+}
+
+// Body metrics are optional: a user may not have filled them in yet.
+function normalizeBody(body) {
+  if (!body || !Number.isFinite(Number(body.heightCm)) || !Number.isFinite(Number(body.weightKg))) {
+    return null;
+  }
+  return {
+    age: Number.isFinite(Number(body.age)) ? Number(body.age) : null,
+    heightCm: Number(body.heightCm),
+    weightKg: Number(body.weightKg),
   };
 }
 
@@ -106,6 +119,36 @@ router.put('/goals', requireAuth, async (req, res) => {
   return res.json({ goals: user.goals });
 });
 
+router.put('/body', requireAuth, async (req, res) => {
+  const { age, heightCm, weightKg } = req.body || {};
+  const user = await User.findById(req.userId);
+  if (!user) {
+    return res.status(404).json({ message: 'User not found.' });
+  }
+
+  const ageNum = Number(age);
+  const heightNum = Number(heightCm);
+  const weightNum = Number(weightKg);
+  if (!Number.isInteger(ageNum) || ageNum < 10 || ageNum > 100) {
+    return res.status(400).json({ message: 'Age must be a whole number between 10 and 100.' });
+  }
+  if (!Number.isFinite(heightNum) || heightNum < 100 || heightNum > 250) {
+    return res.status(400).json({ message: 'Height must be between 100 and 250 cm.' });
+  }
+  if (!Number.isFinite(weightNum) || weightNum < 20 || weightNum > 300) {
+    return res.status(400).json({ message: 'Weight must be between 20 and 300 kg.' });
+  }
+
+  user.body = {
+    age: ageNum,
+    heightCm: Math.round(heightNum),
+    weightKg: Math.round(weightNum * 10) / 10,
+  };
+  await user.save();
+
+  return res.json({ body: normalizeBody(user.body) });
+});
+
 router.get('/stats', requireAuth, async (req, res) => {
   const user = await User.findById(req.userId);
   if (!user) {
@@ -128,6 +171,7 @@ router.get('/stats', requireAuth, async (req, res) => {
       memberSince: user.createdAt,
     },
     goals: user.goals,
+    body: normalizeBody(user.body),
     subscription: user.subscription,
   });
 });

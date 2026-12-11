@@ -22,17 +22,22 @@ import {
   type WeeklySeries,
 } from '@/data/dashboardMockData';
 import { useAppFrame } from '@/hooks/use-app-frame';
-import { api, type LoggedMeal, type NutritionSummary } from '@/lib/api';
+import { api, type LoggedMeal, type NutritionSummary, type Recipe } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import { toLocalDateString } from '@/lib/dates';
+import { searchRecipes } from '@/lib/recipe-search';
+import { useVoiceInput } from '@/lib/voice-input';
 
 import { CalorieProgressRing } from '@/components/dashboard/CalorieProgressRing';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DateSelector } from '@/components/dashboard/DateSelector';
 import { MacroSummary } from '@/components/dashboard/MacroSummary';
 import { NutritionTabs } from '@/components/dashboard/NutritionTabs';
+import { SearchBar } from '@/components/dashboard/SearchBar';
+import { SearchResults } from '@/components/dashboard/SearchResults';
 import { WeeklyBarChart } from '@/components/dashboard/WeeklyBarChart';
 import {
+  CarbsIcon,
   ChevronRightIcon,
   FlameTileIcon,
   PlusIcon,
@@ -54,6 +59,47 @@ export default function DashboardScreen() {
   const [summary, setSummary] = useState<NutritionSummary | null>(null);
   const [meals, setMeals] = useState<LoggedMeal[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchActive, setSearchActive] = useState(false);
+  const [query, setQuery] = useState('');
+  const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
+  const [savedLoading, setSavedLoading] = useState(false);
+
+  const loadSavedRecipes = useCallback(async () => {
+    setSavedLoading(true);
+    try {
+      const payload = await api.myRecipes();
+      setSavedRecipes(payload.recipes);
+    } catch {
+      // keep the list we already have
+    } finally {
+      setSavedLoading(false);
+    }
+  }, []);
+
+  // Opening search mode always refreshes the saved recipes, so a recipe scanned
+  // a minute ago is searchable right away.
+  const openSearch = useCallback(() => {
+    setSearchActive(true);
+    void loadSavedRecipes();
+  }, [loadSavedRecipes]);
+
+  const voice = useVoiceInput((text) => {
+    openSearch();
+    setQuery(text);
+  });
+
+  const searchResults = useMemo(() => searchRecipes(savedRecipes, query), [savedRecipes, query]);
+
+  function closeSearch() {
+    if (voice.listening) void voice.toggle();
+    setSearchActive(false);
+    setQuery('');
+  }
+
+  function handleMicPress() {
+    openSearch();
+    void voice.toggle();
+  }
 
   const fetchDashboardData = useCallback((targetDate: Date) => {
     let active = true;
@@ -154,6 +200,9 @@ export default function DashboardScreen() {
   const calLeft = summary ? Math.max(0, summary.targets.calories - summary.today.calories) : 0;
   const calPercent = summary ? Math.min(100, Math.round((summary.today.calories / summary.targets.calories) * 100)) : 0;
   const proteinPercent = summary ? Math.min(100, Math.round((summary.today.protein / summary.targets.protein) * 100)) : 0;
+  const carbsPercent = summary
+    ? Math.min(100, Math.round((summary.today.carbs / Math.max(1, summary.targets.carbs)) * 100))
+    : 0;
 
   return (
     <View style={styles.root}>
@@ -161,162 +210,202 @@ export default function DashboardScreen() {
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content(scale)}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <DashboardHeader name={user?.name ?? 'there'} />
-        <DateSelector
-          date={date}
-          onChange={(newDate) => {
-            setDate(newDate);
-          }}
+
+        <SearchBar
+          value={query}
+          active={searchActive}
+          listening={voice.listening}
+          onChangeText={setQuery}
+          onFocus={openSearch}
+          onClose={closeSearch}
+          onMicPress={handleMicPress}
         />
 
-        {/* Horizontal Quick Stats Boxes (PRD: horizontal boxes beside the graph / summary) */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={quickBoxesRow(scale)}>
-          <View style={quickBox(scale, '#C99B70')}>
-            <LinearGradient
-              colors={['rgba(201, 155, 112, 0.25)', 'rgba(152, 107, 73, 0.1)']}
-              style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(201, 155, 112, 0.25)')}>
-                <FlameTileIcon size={20 * scale} />
-              </View>
-              <Text style={quickBoxLabel(scale)}>Remaining</Text>
-              <Text style={quickBoxValue(scale)}>{formatNumber(calLeft)}</Text>
-              <Text style={quickBoxUnit(scale)}>kcal budget left</Text>
-            </LinearGradient>
-          </View>
-
-          <View style={quickBox(scale, '#9B7759')}>
-            <LinearGradient
-              colors={['rgba(155, 119, 89, 0.22)', 'rgba(122, 90, 64, 0.08)']}
-              style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(155, 119, 89, 0.2)')}>
-                <ProteinIcon size={20 * scale} />
-              </View>
-              <Text style={quickBoxLabel(scale)}>Protein Goal</Text>
-              <Text style={quickBoxValue(scale)}>{proteinPercent}%</Text>
-              <Text style={quickBoxUnit(scale)}>
-                {summary ? `${summary.today.protein}g / ${summary.targets.protein}g` : '—'}
-              </Text>
-            </LinearGradient>
-          </View>
-
-          <View style={quickBox(scale, '#C49B69')}>
-            <LinearGradient
-              colors={['rgba(196, 155, 105, 0.22)', 'rgba(152, 107, 73, 0.08)']}
-              style={quickBoxGradient(scale)}>
-              <View style={quickBoxIconWrap(scale, 'rgba(196, 155, 105, 0.2)')}>
-                <UtensilsIcon size={18 * scale} color="#DCC3A8" />
-              </View>
-              <Text style={quickBoxLabel(scale)}>Daily Intake</Text>
-              <Text style={quickBoxValue(scale)}>{calPercent}%</Text>
-              <Text style={quickBoxUnit(scale)}>
-                {meals.length} {meals.length === 1 ? 'meal' : 'meals'} logged
-              </Text>
-            </LinearGradient>
-          </View>
-        </ScrollView>
-
-        <NutritionTabs active={activeTab} onChange={setActiveTab} />
-        <View style={divider(scale, 'top')} />
-
-        {loading || !stat || !series ? (
-          <View style={styles.loaderWrap(scale)}>
-            <ActivityIndicator size="large" color={NutriColors.primaryDeep} />
-          </View>
+        {searchActive ? (
+          <SearchResults
+            query={query}
+            loading={savedLoading}
+            recipes={searchResults}
+            totalSaved={savedRecipes.length}
+            voiceError={voice.error}
+            onOpenRecipe={(id) => router.push({ pathname: '/recipe/[id]', params: { id } })}
+          />
         ) : (
           <>
-            <View style={analytics(scale)}>
-              <CalorieProgressRing stat={stat} />
-              <WeeklyBarChart
-                series={series[activeTab]}
-                width={218 * scale}
-                height={240 * scale}
-                scale={scale}
-              />
-            </View>
-            <View style={divider(scale, 'bottom')} />
-            <MacroSummary stats={stats!} />
+            <DateSelector
+              date={date}
+              onChange={(newDate) => {
+                setDate(newDate);
+              }}
+            />
 
-            {/* Horizontal Boxes: Today's Logged Meals Carousel */}
-            <View style={mealsSectionHeader(scale)}>
-              <View>
-                <Text style={mealsSectionTitle(scale)}>Logged Meals</Text>
-                <Text style={mealsSectionSubtitle(scale)}>
-                  {meals.length} {meals.length === 1 ? 'recipe' : 'recipes'} tracked for this date
-                </Text>
+            <NutritionTabs active={activeTab} onChange={setActiveTab} />
+            <View style={divider(scale, 'top')} />
+
+            {loading || !stat || !series ? (
+              <View style={styles.loaderWrap(scale)}>
+                <ActivityIndicator size="large" color={NutriColors.primaryDeep} />
               </View>
-              <Pressable onPress={() => router.push('/scan')} style={scanShortcut(scale)}>
-                <PlusIcon size={16 * scale} color="#986B49" />
-                <Text style={scanShortcutText(scale)}>Scan</Text>
-              </Pressable>
-            </View>
-
-            {meals.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={mealsRow(scale)}>
-                {meals.map((meal, index) => (
-                  <Pressable
-                    key={`${meal.recipeId || meal.title}-${index}`}
-                    onPress={() => {
-                      if (meal.recipeId) {
-                        router.push({
-                          pathname: '/recipe/[id]',
-                          params: { id: meal.recipeId },
-                        });
-                      }
-                    }}
-                    style={mealCard(scale)}>
-                    {meal.imageUrl ? (
-                      <Image source={{ uri: meal.imageUrl }} style={mealCardImage(scale)} contentFit="cover" />
-                    ) : (
-                      <View style={[mealCardImage(scale), mealCardPlaceholder(scale)]}>
-                        <UtensilsIcon size={24 * scale} color={NutriColors.primaryDeep} />
-                      </View>
-                    )}
-                    <View style={styles.mealCardBody}>
-                      <Text style={mealCardTitle(scale)} numberOfLines={1}>
-                        {meal.title}
-                      </Text>
-                      <Text style={mealCardMeta(scale)}>
-                        {meal.servings} {meal.servings === 1 ? 'serving' : 'servings'} • {meal.calories} kcal
-                      </Text>
-                      <View style={macroTagRow(scale)}>
-                        <View style={macroTag(scale, '#9B7759')}>
-                          <Text style={macroTagText(scale, '#9B7759')}>{meal.protein}g P</Text>
-                        </View>
-                        <View style={macroTag(scale, '#C49B69')}>
-                          <Text style={macroTagText(scale, '#C49B69')}>{meal.carbs}g C</Text>
-                        </View>
-                        <View style={macroTag(scale, '#A58E78')}>
-                          <Text style={macroTagText(scale, '#A58E78')}>{meal.fat}g F</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Pressable>
-                ))}
-              </ScrollView>
             ) : (
-              <Pressable onPress={() => router.push('/scan')} style={emptyMealsCard(scale)}>
-                <LinearGradient
-                  colors={['rgba(201, 155, 112, 0.16)', 'rgba(220, 195, 168, 0.28)']}
-                  style={emptyMealsGradient(scale)}>
-                  <View style={emptyMealsIconWrap(scale)}>
-                    <ScanNavIcon size={26 * scale} color={NutriColors.primaryDeep} />
+              <>
+                <View style={analytics(scale)}>
+                  <CalorieProgressRing stat={stat} />
+                  <WeeklyBarChart
+                    series={series[activeTab]}
+                    width={218 * scale}
+                    height={240 * scale}
+                    scale={scale}
+                  />
+                </View>
+                <View style={divider(scale, 'bottom')} />
+                <MacroSummary stats={stats!} />
+
+                {/* Quick stats boxes sit below the macro rings */}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={quickBoxesRow(scale)}>
+                  <View style={quickBox(scale, '#C99B70')}>
+                    <LinearGradient
+                      colors={['rgba(201, 155, 112, 0.25)', 'rgba(152, 107, 73, 0.1)']}
+                      style={quickBoxGradient(scale)}>
+                      <View style={quickBoxIconWrap(scale, 'rgba(201, 155, 112, 0.25)')}>
+                        <FlameTileIcon size={20 * scale} />
+                      </View>
+                      <Text style={quickBoxLabel(scale)}>Remaining</Text>
+                      <Text style={quickBoxValue(scale)}>{formatNumber(calLeft)}</Text>
+                      <Text style={quickBoxUnit(scale)}>kcal budget left</Text>
+                    </LinearGradient>
                   </View>
-                  <View style={styles.emptyMealsText}>
-                    <Text style={emptyMealsTitle(scale)}>No meals logged yet</Text>
-                    <Text style={emptyMealsSubtitle(scale)}>
-                      Scan your food or ingredients to create a recipe and track macros.
+
+                  <View style={quickBox(scale, '#9B7759')}>
+                    <LinearGradient
+                      colors={['rgba(155, 119, 89, 0.22)', 'rgba(122, 90, 64, 0.08)']}
+                      style={quickBoxGradient(scale)}>
+                      <View style={quickBoxIconWrap(scale, 'rgba(155, 119, 89, 0.2)')}>
+                        <ProteinIcon size={20 * scale} />
+                      </View>
+                      <Text style={quickBoxLabel(scale)}>Protein Goal</Text>
+                      <Text style={quickBoxValue(scale)}>{proteinPercent}%</Text>
+                      <Text style={quickBoxUnit(scale)}>
+                        {summary ? `${summary.today.protein}g / ${summary.targets.protein}g` : '—'}
+                      </Text>
+                    </LinearGradient>
+                  </View>
+
+                  <View style={quickBox(scale, '#A87E52')}>
+                    <LinearGradient
+                      colors={['rgba(168, 126, 82, 0.24)', 'rgba(122, 90, 64, 0.08)']}
+                      style={quickBoxGradient(scale)}>
+                      <View style={quickBoxIconWrap(scale, 'rgba(168, 126, 82, 0.2)')}>
+                        <CarbsIcon size={20 * scale} />
+                      </View>
+                      <Text style={quickBoxLabel(scale)}>Carbs Goal</Text>
+                      <Text style={quickBoxValue(scale)}>{carbsPercent}%</Text>
+                      <Text style={quickBoxUnit(scale)}>
+                        {summary ? `${summary.today.carbs}g / ${summary.targets.carbs}g` : '—'}
+                      </Text>
+                    </LinearGradient>
+                  </View>
+
+                  <View style={quickBox(scale, '#C49B69')}>
+                    <LinearGradient
+                      colors={['rgba(196, 155, 105, 0.22)', 'rgba(152, 107, 73, 0.08)']}
+                      style={quickBoxGradient(scale)}>
+                      <View style={quickBoxIconWrap(scale, 'rgba(196, 155, 105, 0.2)')}>
+                        <UtensilsIcon size={18 * scale} color="#DCC3A8" />
+                      </View>
+                      <Text style={quickBoxLabel(scale)}>Daily Intake</Text>
+                      <Text style={quickBoxValue(scale)}>{calPercent}%</Text>
+                      <Text style={quickBoxUnit(scale)}>
+                        {meals.length} {meals.length === 1 ? 'meal' : 'meals'} logged
+                      </Text>
+                    </LinearGradient>
+                  </View>
+                </ScrollView>
+
+                {/* Horizontal Boxes: Today's Logged Meals Carousel */}
+                <View style={mealsSectionHeader(scale)}>
+                  <View>
+                    <Text style={mealsSectionTitle(scale)}>Logged Meals</Text>
+                    <Text style={mealsSectionSubtitle(scale)}>
+                      {meals.length} {meals.length === 1 ? 'recipe' : 'recipes'} tracked for this date
                     </Text>
                   </View>
-                  <ChevronRightIcon size={20 * scale} color={NutriColors.primaryDeep} />
-                </LinearGradient>
-              </Pressable>
+                  <Pressable onPress={() => router.push('/scan')} style={scanShortcut(scale)}>
+                    <PlusIcon size={16 * scale} color="#986B49" />
+                    <Text style={scanShortcutText(scale)}>Scan</Text>
+                  </Pressable>
+                </View>
+
+                {meals.length > 0 ? (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={mealsRow(scale)}>
+                    {meals.map((meal, index) => (
+                      <Pressable
+                        key={`${meal.recipeId || meal.title}-${index}`}
+                        onPress={() => {
+                          if (meal.recipeId) {
+                            router.push({
+                              pathname: '/recipe/[id]',
+                              params: { id: meal.recipeId },
+                            });
+                          }
+                        }}
+                        style={mealCard(scale)}>
+                        {meal.imageUrl ? (
+                          <Image source={{ uri: meal.imageUrl }} style={mealCardImage(scale)} contentFit="cover" />
+                        ) : (
+                          <View style={[mealCardImage(scale), mealCardPlaceholder(scale)]}>
+                            <UtensilsIcon size={24 * scale} color={NutriColors.primaryDeep} />
+                          </View>
+                        )}
+                        <View style={styles.mealCardBody}>
+                          <Text style={mealCardTitle(scale)} numberOfLines={1}>
+                            {meal.title}
+                          </Text>
+                          <Text style={mealCardMeta(scale)}>
+                            {meal.servings} {meal.servings === 1 ? 'serving' : 'servings'} • {meal.calories} kcal
+                          </Text>
+                          <View style={macroTagRow(scale)}>
+                            <View style={macroTag(scale, '#9B7759')}>
+                              <Text style={macroTagText(scale, '#9B7759')}>{meal.protein}g P</Text>
+                            </View>
+                            <View style={macroTag(scale, '#C49B69')}>
+                              <Text style={macroTagText(scale, '#C49B69')}>{meal.carbs}g C</Text>
+                            </View>
+                            <View style={macroTag(scale, '#A58E78')}>
+                              <Text style={macroTagText(scale, '#A58E78')}>{meal.fat}g F</Text>
+                            </View>
+                          </View>
+                        </View>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                ) : (
+                  <Pressable onPress={() => router.push('/scan')} style={emptyMealsCard(scale)}>
+                    <LinearGradient
+                      colors={['rgba(201, 155, 112, 0.16)', 'rgba(220, 195, 168, 0.28)']}
+                      style={emptyMealsGradient(scale)}>
+                      <View style={emptyMealsIconWrap(scale)}>
+                        <ScanNavIcon size={26 * scale} color={NutriColors.primaryDeep} />
+                      </View>
+                      <View style={styles.emptyMealsText}>
+                        <Text style={emptyMealsTitle(scale)}>No meals logged yet</Text>
+                        <Text style={emptyMealsSubtitle(scale)}>
+                          Scan your food or ingredients to create a recipe and track macros.
+                        </Text>
+                      </View>
+                      <ChevronRightIcon size={20 * scale} color={NutriColors.primaryDeep} />
+                    </LinearGradient>
+                  </Pressable>
+                )}
+              </>
             )}
           </>
         )}
@@ -376,7 +465,7 @@ const quickBoxesRow = (scale: number): ViewStyle => ({
   flexDirection: 'row',
   gap: 12 * scale,
   paddingHorizontal: 26 * scale,
-  marginTop: 16 * scale,
+  marginBottom: 8 * scale,
 });
 
 const quickBox = (scale: number, borderColor: string): ViewStyle => ({

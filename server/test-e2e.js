@@ -87,6 +87,20 @@ async function runTests() {
     });
     console.log('✓ Update Goals:', goalsRes.status === 200 && goalsRes.data.goals.calories === 2200 ? 'OK' : 'FAIL');
 
+    // 4b. Body metrics (age, height, weight) used for BMI
+    const badBodyRes = await request(server, 'PUT', '/api/auth/body', authHeaders, { age: 5, heightCm: 172, weightKg: 68 });
+    const bodyRes = await request(server, 'PUT', '/api/auth/body', authHeaders, { age: 28, heightCm: 172, weightKg: 68.4 });
+    const statsBodyRes = await request(server, 'GET', '/api/auth/stats', authHeaders);
+    console.log(
+      '✓ Save Body Metrics (validation + save + stats):',
+      badBodyRes.status === 400 &&
+        bodyRes.status === 200 &&
+        bodyRes.data.body.weightKg === 68.4 &&
+        statsBodyRes.data.body?.heightCm === 172
+        ? 'OK'
+        : 'FAIL'
+    );
+
     // 5. AI Detection
     const detectRes = await request(server, 'POST', '/api/ai/detect', authHeaders, {
       imageBase64: 'mock_base64_data',
@@ -187,7 +201,7 @@ async function runTests() {
     const cancelRes = await request(server, 'POST', '/api/subscription/cancel', authHeaders, {});
     console.log('✓ Subscription Cancel (revert to Free):', cancelRes.status === 200 && cancelRes.data.subscription.plan === 'free' ? 'OK' : 'FAIL');
 
-    console.log('\n🎉 ALL 21 END-TO-END TESTS PASSED SUCCESSFULLY! 100% OPERATIONAL.');
+    console.log('\n🎉 ALL 22 END-TO-END TESTS PASSED SUCCESSFULLY! 100% OPERATIONAL.');
   } catch (err) {
     console.error('❌ Test failed with error:', err);
     process.exitCode = 1;

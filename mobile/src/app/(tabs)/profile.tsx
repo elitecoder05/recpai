@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Linking,
   Modal,
@@ -39,8 +39,9 @@ import {
   UsersIcon,
   VerifiedIcon,
 } from '@/components/icons';
-import { api, type Goals, type Recipe, type Subscription, type UserStats } from '@/lib/api';
+import { api, type BodyMetrics, type Goals, type Recipe, type Subscription, type UserStats } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { assessNutrition } from '@/lib/health';
 import {
   PAYMENT_METHODS,
   PAYMENT_REGION_LABELS,
@@ -49,6 +50,8 @@ import {
   type PaymentRegion,
 } from '@/lib/payments';
 import { setPremiumUser } from '@/lib/scan-quota';
+
+import { BodyHealthCard } from '@/components/profile/BodyHealthCard';
 
 const MENU_ROWS = [
   { label: 'Saved Recipes', key: 'recipes', icon: <BookIcon size={21} color={NutriColors.blue} /> },
@@ -168,6 +171,14 @@ export default function ProfileScreen() {
   const [goalsVisible, setGoalsVisible] = useState(false);
   const [goalDraft, setGoalDraft] = useState({ calories: '', protein: '', carbs: '', fat: '' });
   const [savingGoals, setSavingGoals] = useState(false);
+  const [body, setBody] = useState<BodyMetrics | null>(null);
+  const [week, setWeek] = useState<{ calories: number; protein: number; carbs: number; fat: number }[] | null>(
+    null
+  );
+  const [bodyVisible, setBodyVisible] = useState(false);
+  const [bodyDraft, setBodyDraft] = useState({ age: '', heightCm: '', weightKg: '' });
+  const [bodyError, setBodyError] = useState('');
+  const [savingBody, setSavingBody] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [recipesModalVisible, setRecipesModalVisible] = useState(false);
   const [myRecipes, setMyRecipes] = useState<Recipe[]>([]);
@@ -180,11 +191,17 @@ export default function ProfileScreen() {
       const [payload, recipesPayload] = await Promise.all([api.stats(), api.myRecipes()]);
       setStats(payload.stats);
       setGoals(payload.goals);
+      setBody(payload.body ?? null);
       setSubscription(payload.subscription);
       setMyRecipes(recipesPayload.recipes);
     } catch {
       // keep previous
     }
+    // Weekly intake is optional for this section, so a failure here should not block the page.
+    api
+      .nutritionSummary()
+      .then((summary) => setWeek(summary.week))
+      .catch(() => setWeek(null));
   }, []);
 
   useFocusEffect(
@@ -192,6 +209,51 @@ export default function ProfileScreen() {
       load();
     }, [load])
   );
+
+  const assessment = useMemo(
+    () => (goals && week ? assessNutrition(week, goals, body) : null),
+    [goals, week, body]
+  );
+
+  function openBodyEditor() {
+    setBodyDraft({
+      age: body?.age ? String(body.age) : '',
+      heightCm: body ? String(body.heightCm) : '',
+      weightKg: body ? String(body.weightKg) : '',
+    });
+    setBodyError('');
+    setBodyVisible(true);
+  }
+
+  async function saveBody() {
+    if (savingBody) return;
+    const age = Number(bodyDraft.age);
+    const heightCm = Number(bodyDraft.heightCm);
+    const weightKg = Number(bodyDraft.weightKg);
+    if (!Number.isInteger(age) || age < 10 || age > 100) {
+      setBodyError('Enter an age between 10 and 100.');
+      return;
+    }
+    if (!(heightCm >= 100 && heightCm <= 250)) {
+      setBodyError('Enter a height between 100 and 250 cm.');
+      return;
+    }
+    if (!(weightKg >= 20 && weightKg <= 300)) {
+      setBodyError('Enter a weight between 20 and 300 kg.');
+      return;
+    }
+    setSavingBody(true);
+    setBodyError('');
+    try {
+      const payload = await api.updateBody({ age, heightCm, weightKg });
+      setBody(payload.body);
+      setBodyVisible(false);
+    } catch (error) {
+      setBodyError(error instanceof Error ? error.message : 'Could not save. Please try again.');
+    } finally {
+      setSavingBody(false);
+    }
+  }
 
   function openGoalsEditor() {
     if (!goals) return;
@@ -306,6 +368,14 @@ export default function ProfileScreen() {
           <StatDivider scale={scale} />
           <StatCell value={formatPoints(stats?.points ?? 0)} label="Points" scale={scale} />
         </View>
+
+        <View style={sectionHead(scale)}>
+          <Text style={sectionTitle(scale)}>{'Body & Health'}</Text>
+          <Pressable style={editChip(scale)} onPress={openBodyEditor}>
+            <Text style={editChipText(scale)}>{body ? 'Edit' : 'Add'}</Text>
+          </Pressable>
+        </View>
+        <BodyHealthCard body={body} assessment={assessment} onAdd={openBodyEditor} />
 
         <View style={sectionHead(scale)}>
           <Text style={sectionTitle(scale)}>Nutrition Goals</Text>
@@ -457,6 +527,44 @@ export default function ProfileScreen() {
             ))}
             <Pressable onPress={saveGoals} disabled={savingGoals} style={sheetButton(scale)}>
               <Text style={sheetButtonText(scale)}>{savingGoals ? 'Saving…' : 'Save Goals'}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Body Details Modal */}
+      <Modal
+        visible={bodyVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setBodyVisible(false)}>
+        <View style={modalBackdrop}>
+          <Pressable style={styles.modalDismiss} onPress={() => setBodyVisible(false)} />
+          <View style={sheet(scale)}>
+            <Text style={sheetTitle(scale)}>{'Body & Health'}</Text>
+            <Text style={sheetHint(scale)}>
+              Used only to calculate your BMI and check whether your nutrition is balanced for your body.
+            </Text>
+            {(
+              [
+                ['age', 'Age (years)', 'number-pad'],
+                ['heightCm', 'Height (cm)', 'number-pad'],
+                ['weightKg', 'Weight (kg)', 'decimal-pad'],
+              ] as const
+            ).map(([key, label, keyboard]) => (
+              <View key={key}>
+                <Text style={sheetLabel(scale)}>{label}</Text>
+                <TextInput
+                  style={sheetInput(scale)}
+                  keyboardType={keyboard}
+                  value={bodyDraft[key]}
+                  onChangeText={(value) => setBodyDraft((draft) => ({ ...draft, [key]: value }))}
+                />
+              </View>
+            ))}
+            {bodyError ? <Text style={sheetError(scale)}>{bodyError}</Text> : null}
+            <Pressable onPress={saveBody} disabled={savingBody} style={sheetButton(scale)}>
+              <Text style={sheetButtonText(scale)}>{savingBody ? 'Saving…' : 'Save Details'}</Text>
             </Pressable>
           </View>
         </View>
@@ -1257,6 +1365,20 @@ const sheetTitle = (scale: number): TextStyle => ({
   color: '#27221E',
   fontSize: 20 * scale,
   fontWeight: '700',
+});
+
+const sheetHint = (scale: number): TextStyle => ({
+  color: NutriColors.textDim,
+  fontSize: 13 * scale,
+  lineHeight: 18 * scale,
+  marginTop: 6 * scale,
+});
+
+const sheetError = (scale: number): TextStyle => ({
+  color: NutriColors.error,
+  fontSize: 13 * scale,
+  fontWeight: '600',
+  marginTop: 12 * scale,
 });
 
 const sheetLabel = (scale: number): TextStyle => ({

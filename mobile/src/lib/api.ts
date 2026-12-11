@@ -27,6 +27,12 @@ export interface Goals {
   fat: number;
 }
 
+export interface BodyMetrics {
+  age: number | null;
+  heightCm: number;
+  weightKg: number;
+}
+
 export interface Subscription {
   plan: 'free' | 'monthly' | 'yearly';
   startedAt?: string;
@@ -354,9 +360,16 @@ export const api = {
   challengeProgress: (key: string) =>
     request<{ progress: number; completed: boolean }>('POST', `/community/challenges/${key}/progress`, {}),
 
-  stats: () => request<{ stats: UserStats; goals: Goals; subscription: Subscription }>('GET', '/auth/stats'),
+  stats: () =>
+    request<{ stats: UserStats; goals: Goals; body: BodyMetrics | null; subscription: Subscription }>(
+      'GET',
+      '/auth/stats'
+    ),
 
   updateGoals: (goals: Partial<Goals>) => request<{ goals: Goals }>('PUT', '/auth/goals', goals),
+
+  updateBody: (body: { age: number; heightCm: number; weightKg: number }) =>
+    request<{ body: BodyMetrics }>('PUT', '/auth/body', body),
 
   purchase: (plan: 'monthly' | 'yearly') =>
     request<{ subscription: Subscription; points: number }>('POST', '/subscription/purchase', { plan }),
