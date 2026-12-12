@@ -41,7 +41,8 @@ import {
 } from '@/components/icons';
 import { api, type BodyMetrics, type Goals, type Recipe, type Subscription, type UserStats } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
-import { assessNutrition } from '@/lib/health';
+import { toLocalDateString } from '@/lib/dates';
+import { analyzeBody, assessIntake, cmToFeetInches, feetInchesToCm } from '@/lib/health';
 import {
   PAYMENT_METHODS,
   PAYMENT_REGION_LABELS,
@@ -176,7 +177,8 @@ export default function ProfileScreen() {
     null
   );
   const [bodyVisible, setBodyVisible] = useState(false);
-  const [bodyDraft, setBodyDraft] = useState({ age: '', heightCm: '', weightKg: '' });
+  const [bodyDraft, setBodyDraft] = useState({ age: '', heightCm: '', heightFt: '', heightIn: '', weightKg: '' });
+  const [heightUnit, setHeightUnit] = useState<'cm' | 'ftin'>('cm');
   const [bodyError, setBodyError] = useState('');
   const [savingBody, setSavingBody] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
@@ -197,9 +199,12 @@ export default function ProfileScreen() {
     } catch {
       // keep previous
     }
+    // The balance check uses the 7 full days before today, since today is still in progress.
     // Weekly intake is optional for this section, so a failure here should not block the page.
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
     api
-      .nutritionSummary()
+      .nutritionSummary(toLocalDateString(yesterday))
       .then((summary) => setWeek(summary.week))
       .catch(() => setWeek(null));
   }, []);
@@ -210,30 +215,68 @@ export default function ProfileScreen() {
     }, [load])
   );
 
-  const assessment = useMemo(
-    () => (goals && week ? assessNutrition(week, goals, body) : null),
-    [goals, week, body]
-  );
+  const analysis = useMemo(() => {
+    if (!body) return null;
+    const intake = goals && week ? assessIntake(week, goals, body) : null;
+    return analyzeBody(body, intake);
+  }, [goals, week, body]);
 
   function openBodyEditor() {
+    const feetAndInches = body ? cmToFeetInches(body.heightCm) : { feet: 0, inches: 0 };
     setBodyDraft({
       age: body?.age ? String(body.age) : '',
       heightCm: body ? String(body.heightCm) : '',
+      heightFt: body ? String(feetAndInches.feet) : '',
+      heightIn: body ? String(feetAndInches.inches) : '',
       weightKg: body ? String(body.weightKg) : '',
     });
+    setHeightUnit('cm');
     setBodyError('');
     setBodyVisible(true);
+  }
+
+  // Switching the height unit converts what is already typed, so the user does not retype it.
+  function changeHeightUnit(unit: 'cm' | 'ftin') {
+    if (unit === heightUnit) return;
+    setBodyDraft((draft) => {
+      if (unit === 'ftin') {
+        const cm = Number(draft.heightCm);
+        if (!(cm > 0)) return draft;
+        const { feet, inches } = cmToFeetInches(cm);
+        return { ...draft, heightFt: String(feet), heightIn: String(inches) };
+      }
+      const feet = Number(draft.heightFt);
+      if (!(feet > 0)) return draft;
+      return { ...draft, heightCm: String(feetInchesToCm(feet, Number(draft.heightIn) || 0)) };
+    });
+    setHeightUnit(unit);
+    setBodyError('');
   }
 
   async function saveBody() {
     if (savingBody) return;
     const age = Number(bodyDraft.age);
-    const heightCm = Number(bodyDraft.heightCm);
     const weightKg = Number(bodyDraft.weightKg);
     if (!Number.isInteger(age) || age < 10 || age > 100) {
       setBodyError('Enter an age between 10 and 100.');
       return;
     }
+    if (heightUnit === 'ftin') {
+      const feet = Number(bodyDraft.heightFt);
+      const inches = Number(bodyDraft.heightIn);
+      if (!Number.isInteger(feet) || feet < 3 || feet > 8) {
+        setBodyError('Enter feet between 3 and 8.');
+        return;
+      }
+      if (!Number.isInteger(inches) || inches < 0 || inches > 11) {
+        setBodyError('Enter inches between 0 and 11.');
+        return;
+      }
+    }
+    const heightCm =
+      heightUnit === 'cm'
+        ? Number(bodyDraft.heightCm)
+        : feetInchesToCm(Number(bodyDraft.heightFt), Number(bodyDraft.heightIn));
     if (!(heightCm >= 100 && heightCm <= 250)) {
       setBodyError('Enter a height between 100 and 250 cm.');
       return;
@@ -372,10 +415,10 @@ export default function ProfileScreen() {
         <View style={sectionHead(scale)}>
           <Text style={sectionTitle(scale)}>{'Body & Health'}</Text>
           <Pressable style={editChip(scale)} onPress={openBodyEditor}>
-            <Text style={editChipText(scale)}>{body ? 'Edit' : 'Add'}</Text>
+            <Text style={editChipText(scale)}>{body ? 'Edit' : 'Check BMI'}</Text>
           </Pressable>
         </View>
-        <BodyHealthCard body={body} assessment={assessment} onAdd={openBodyEditor} />
+        <BodyHealthCard body={body} analysis={analysis} onCheck={openBodyEditor} />
 
         <View style={sectionHead(scale)}>
           <Text style={sectionTitle(scale)}>Nutrition Goals</Text>
@@ -541,30 +584,78 @@ export default function ProfileScreen() {
         <View style={modalBackdrop}>
           <Pressable style={styles.modalDismiss} onPress={() => setBodyVisible(false)} />
           <View style={sheet(scale)}>
-            <Text style={sheetTitle(scale)}>{'Body & Health'}</Text>
+            <Text style={sheetTitle(scale)}>Check your BMI</Text>
             <Text style={sheetHint(scale)}>
-              Used only to calculate your BMI and check whether your nutrition is balanced for your body.
+              Enter your age, height and weight. We calculate your BMI and check whether your nutrition is deficient,
+              sufficient or balanced for your body.
             </Text>
-            {(
-              [
-                ['age', 'Age (years)', 'number-pad'],
-                ['heightCm', 'Height (cm)', 'number-pad'],
-                ['weightKg', 'Weight (kg)', 'decimal-pad'],
-              ] as const
-            ).map(([key, label, keyboard]) => (
-              <View key={key}>
-                <Text style={sheetLabel(scale)}>{label}</Text>
+
+            <Text style={sheetLabel(scale)}>Age (years)</Text>
+            <TextInput
+              style={sheetInput(scale)}
+              keyboardType="number-pad"
+              placeholder="e.g. 22"
+              placeholderTextColor={NutriColors.textFaint}
+              value={bodyDraft.age}
+              onChangeText={(value) => setBodyDraft((draft) => ({ ...draft, age: value }))}
+            />
+
+            <Text style={sheetLabel(scale)}>Height</Text>
+            <View style={unitToggle(scale)}>
+              {(
+                [
+                  ['cm', 'Centimetres'],
+                  ['ftin', 'Feet + inches'],
+                ] as const
+              ).map(([unit, label]) => (
+                <Pressable key={unit} onPress={() => changeHeightUnit(unit)} style={unitOption(scale, heightUnit === unit)}>
+                  <Text style={unitOptionText(scale, heightUnit === unit)}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+            {heightUnit === 'cm' ? (
+              <TextInput
+                style={[sheetInput(scale), { marginTop: 8 * scale }]}
+                keyboardType="number-pad"
+                placeholder="e.g. 172"
+                placeholderTextColor={NutriColors.textFaint}
+                value={bodyDraft.heightCm}
+                onChangeText={(value) => setBodyDraft((draft) => ({ ...draft, heightCm: value }))}
+              />
+            ) : (
+              <View style={[sheetRow(scale), { marginTop: 8 * scale }]}>
                 <TextInput
-                  style={sheetInput(scale)}
-                  keyboardType={keyboard}
-                  value={bodyDraft[key]}
-                  onChangeText={(value) => setBodyDraft((draft) => ({ ...draft, [key]: value }))}
+                  style={[sheetInput(scale), sheetHalf()]}
+                  keyboardType="number-pad"
+                  placeholder="Feet, e.g. 5"
+                  placeholderTextColor={NutriColors.textFaint}
+                  value={bodyDraft.heightFt}
+                  onChangeText={(value) => setBodyDraft((draft) => ({ ...draft, heightFt: value }))}
+                />
+                <TextInput
+                  style={[sheetInput(scale), sheetHalf()]}
+                  keyboardType="number-pad"
+                  placeholder="Inches, e.g. 8"
+                  placeholderTextColor={NutriColors.textFaint}
+                  value={bodyDraft.heightIn}
+                  onChangeText={(value) => setBodyDraft((draft) => ({ ...draft, heightIn: value }))}
                 />
               </View>
-            ))}
+            )}
+
+            <Text style={sheetLabel(scale)}>Weight (kg)</Text>
+            <TextInput
+              style={sheetInput(scale)}
+              keyboardType="decimal-pad"
+              placeholder="e.g. 68"
+              placeholderTextColor={NutriColors.textFaint}
+              value={bodyDraft.weightKg}
+              onChangeText={(value) => setBodyDraft((draft) => ({ ...draft, weightKg: value }))}
+            />
+
             {bodyError ? <Text style={sheetError(scale)}>{bodyError}</Text> : null}
             <Pressable onPress={saveBody} disabled={savingBody} style={sheetButton(scale)}>
-              <Text style={sheetButtonText(scale)}>{savingBody ? 'Saving…' : 'Save Details'}</Text>
+              <Text style={sheetButtonText(scale)}>{savingBody ? 'Checking…' : 'Check my BMI'}</Text>
             </Pressable>
           </View>
         </View>
@@ -1412,6 +1503,40 @@ const sheetButton = (scale: number): ViewStyle => ({
 const sheetButtonText = (scale: number): TextStyle => ({
   color: '#27221E',
   fontSize: 16 * scale,
+  fontWeight: '700',
+});
+
+const sheetRow = (scale: number): ViewStyle => ({
+  flexDirection: 'row',
+  gap: 10 * scale,
+});
+
+const sheetHalf = (): ViewStyle => ({
+  flex: 1,
+});
+
+const unitToggle = (scale: number): ViewStyle => ({
+  flexDirection: 'row',
+  gap: 4 * scale,
+  padding: 4 * scale,
+  borderRadius: 14 * scale,
+  borderWidth: 1,
+  borderColor: NutriColors.borderMuted,
+  backgroundColor: NutriColors.input,
+});
+
+const unitOption = (scale: number, active: boolean): ViewStyle => ({
+  flex: 1,
+  alignItems: 'center',
+  justifyContent: 'center',
+  paddingVertical: 10 * scale,
+  borderRadius: 11 * scale,
+  backgroundColor: active ? NutriColors.purple : 'transparent',
+});
+
+const unitOptionText = (scale: number, active: boolean): TextStyle => ({
+  color: active ? '#FFFFFF' : NutriColors.textDim,
+  fontSize: 13.5 * scale,
   fontWeight: '700',
 });
 

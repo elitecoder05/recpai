@@ -277,8 +277,13 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const payload = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    // A 404 without a JSON message means the server has no such route, usually an outdated backend process.
     const message =
-      typeof payload?.message === 'string' ? payload.message : `Request failed (${response.status})`;
+      typeof payload?.message === 'string'
+        ? payload.message
+        : response.status === 404
+          ? `Server has no ${method} ${path} route (404). Restart or update the backend.`
+          : `Request failed (${response.status})`;
     throw new ApiError(message, response.status);
   }
 

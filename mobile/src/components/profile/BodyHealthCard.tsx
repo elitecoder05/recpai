@@ -6,11 +6,9 @@ import type { BodyMetrics } from '@/lib/api';
 import {
   BMI_SCALE_MAX,
   BMI_SCALE_MIN,
-  bmiCategory,
   bmiScalePercent,
-  computeBmi,
+  type BodyAnalysis,
   type CheckStatus,
-  type NutritionAssessment,
   type NutritionVerdict,
 } from '@/lib/health';
 
@@ -36,41 +34,41 @@ const STATUS_STYLE: Record<CheckStatus, { label: string; color: string }> = {
 
 type BodyHealthCardProps = {
   body: BodyMetrics | null;
-  assessment: NutritionAssessment | null;
-  onAdd: () => void;
+  analysis: BodyAnalysis | null;
+  /** Opens the BMI form, both for a first check and to update the details. */
+  onCheck: () => void;
 };
 
-export function BodyHealthCard({ body, assessment, onAdd }: BodyHealthCardProps) {
+export function BodyHealthCard({ body, analysis, onCheck }: BodyHealthCardProps) {
   const { scale } = useAppFrame();
 
-  if (!body) {
+  if (!body || !analysis) {
     return (
       <View style={emptyCard(scale)}>
-        <Text style={emptyTitle(scale)}>Add your body details</Text>
+        <Text style={emptyTitle(scale)}>Check your BMI</Text>
         <Text style={emptyBody(scale)}>
-          Enter your age, height and weight to see your BMI and whether your recent nutrition is
-          deficient, sufficient or balanced.
+          Enter your age, height and weight to calculate your BMI and see whether your nutrition is deficient,
+          sufficient or balanced.
         </Text>
-        <Pressable onPress={onAdd} style={({ pressed }) => [addButton(scale), pressed && styles.pressed]}>
-          <Text style={addButtonText(scale)}>Add details</Text>
+        <Pressable onPress={onCheck} style={({ pressed }) => [primaryButton(scale), pressed && styles.pressed]}>
+          <Text style={primaryButtonText(scale)}>Check your BMI</Text>
         </Pressable>
       </View>
     );
   }
 
-  const bmi = computeBmi(body);
-  const category = bmiCategory(bmi);
-  const markerLeft = `${bmiScalePercent(bmi)}%` as `${number}%`;
+  const markerLeft = `${bmiScalePercent(analysis.bmi)}%` as `${number}%`;
+  const intake = analysis.intake;
 
   return (
     <View style={card(scale)}>
       <View style={bmiRow(scale)}>
         <View>
           <Text style={bmiLabel(scale)}>Body Mass Index</Text>
-          <Text style={bmiValue(scale)}>{bmi.toFixed(1)}</Text>
+          <Text style={bmiValue(scale)}>{analysis.bmi.toFixed(1)}</Text>
         </View>
-        <View style={categoryPill(scale, category.tone)}>
-          <Text style={categoryText(scale, category.tone)}>{category.label}</Text>
+        <View style={categoryPill(scale, analysis.tone)}>
+          <Text style={categoryText(scale, analysis.tone)}>{analysis.categoryLabel}</Text>
         </View>
       </View>
 
@@ -92,46 +90,58 @@ export function BodyHealthCard({ body, assessment, onAdd }: BodyHealthCardProps)
       </View>
 
       <Text style={bodyMeta(scale)}>
-        {[body.age ? `${body.age} yrs` : null, `${body.heightCm} cm`, `${body.weightKg} kg`]
+        {[body.age !== null ? `${body.age} yrs` : null, `${body.heightCm} cm`, `${body.weightKg} kg`]
           .filter(Boolean)
           .join(' · ')}
       </Text>
 
+      {analysis.healthyWeight ? (
+        <Text style={noteText(scale)}>
+          Healthy weight for your height: {analysis.healthyWeight.minKg}–{analysis.healthyWeight.maxKg} kg.
+          {analysis.weightAdvice ? ` ${analysis.weightAdvice}` : ''}
+        </Text>
+      ) : null}
+      {analysis.ageNote ? <Text style={noteText(scale)}>{analysis.ageNote}</Text> : null}
+
       <View style={divider(scale)} />
 
-      <Text style={sectionLabel(scale)}>Nutrition balance · last 7 days</Text>
-      {assessment ? (
-        <>
-          <Text style={verdictText(scale, VERDICT_COLORS[assessment.verdict])}>{assessment.verdictLabel}</Text>
-          <Text style={verdictMeta(scale)}>{assessment.loggedDays} of 7 days logged</Text>
+      <Text style={sectionLabel(scale)}>Nutrition check</Text>
+      <Text style={verdictText(scale, VERDICT_COLORS[analysis.verdict])}>{analysis.verdictLabel}</Text>
+      <Text style={verdictReasonText(scale)}>{analysis.verdictReason}</Text>
 
-          {assessment.checks.map((check) => (
-            <View key={check.key} style={checkRow(scale)}>
-              <View style={styles.checkBody}>
-                <View style={checkHeader(scale)}>
-                  <Text style={checkLabel(scale)}>{check.label}</Text>
-                  <Text style={checkValue(scale)}>{check.value}</Text>
-                </View>
-                <Text style={checkDetail(scale)}>{check.detail}</Text>
-              </View>
-              <View style={statusPill(scale, STATUS_STYLE[check.status].color)}>
-                <Text style={statusText(scale, STATUS_STYLE[check.status].color)}>
-                  {STATUS_STYLE[check.status].label}
-                </Text>
-              </View>
-            </View>
-          ))}
-
-          {assessment.notes.map((note) => (
-            <Text key={note} style={noteText(scale)}>
-              • {note}
-            </Text>
-          ))}
-        </>
+      {intake ? (
+        <Text style={verdictMeta(scale)}>
+          {intake.loggedDays} of {intake.windowDays} full days logged · today counts once it ends
+        </Text>
       ) : null}
 
+      {intake?.checks.map((check) => (
+        <View key={check.key} style={checkRow(scale)}>
+          <View style={styles.checkBody}>
+            <View style={checkHeader(scale)}>
+              <Text style={checkLabel(scale)}>{check.label}</Text>
+              <Text style={checkValue(scale)}>{check.value}</Text>
+            </View>
+            <Text style={checkDetail(scale)}>{check.detail}</Text>
+          </View>
+          <View style={statusPill(scale, STATUS_STYLE[check.status].color)}>
+            <Text style={statusText(scale, STATUS_STYLE[check.status].color)}>{STATUS_STYLE[check.status].label}</Text>
+          </View>
+        </View>
+      ))}
+
+      {intake?.notes.map((note) => (
+        <Text key={note} style={noteText(scale)}>
+          • {note}
+        </Text>
+      ))}
+
+      <Pressable onPress={onCheck} style={({ pressed }) => [secondaryButton(scale), pressed && styles.pressed]}>
+        <Text style={secondaryButtonText(scale)}>Update details</Text>
+      </Pressable>
+
       <Text style={disclaimer(scale)}>
-        General guidance based on your logged meals, not medical advice. Talk to a doctor or dietitian for
+        General guidance based on your BMI and logged meals, not medical advice. Talk to a doctor or dietitian for
         health concerns.
       </Text>
     </View>
@@ -167,7 +177,7 @@ function emptyBody(scale: number): TextStyle {
   return { color: NutriColors.textDim, fontSize: 13 * scale, lineHeight: 19 * scale };
 }
 
-function addButton(scale: number): ViewStyle {
+function primaryButton(scale: number): ViewStyle {
   return {
     alignSelf: 'flex-start',
     marginTop: 4 * scale,
@@ -178,8 +188,25 @@ function addButton(scale: number): ViewStyle {
   };
 }
 
-function addButtonText(scale: number): TextStyle {
+function primaryButtonText(scale: number): TextStyle {
   return { color: '#FFFFFF', fontSize: 14 * scale, fontWeight: '700' };
+}
+
+function secondaryButton(scale: number): ViewStyle {
+  return {
+    alignSelf: 'flex-start',
+    marginTop: 14 * scale,
+    paddingHorizontal: 16 * scale,
+    paddingVertical: 9 * scale,
+    borderRadius: 14 * scale,
+    borderWidth: 1,
+    borderColor: NutriColors.borderMuted,
+    backgroundColor: NutriColors.input,
+  };
+}
+
+function secondaryButtonText(scale: number): TextStyle {
+  return { color: '#27221E', fontSize: 13.5 * scale, fontWeight: '700' };
 }
 
 function bmiRow(scale: number): ViewStyle {
@@ -266,8 +293,12 @@ function verdictText(scale: number, color: string): TextStyle {
   return { color, fontSize: 18 * scale, fontWeight: '700', marginTop: 6 * scale };
 }
 
+function verdictReasonText(scale: number): TextStyle {
+  return { color: '#27221E', fontSize: 13 * scale, lineHeight: 19 * scale, marginTop: 4 * scale };
+}
+
 function verdictMeta(scale: number): TextStyle {
-  return { color: NutriColors.textDim, fontSize: 12.5 * scale, marginTop: 2 * scale, marginBottom: 12 * scale };
+  return { color: NutriColors.textDim, fontSize: 12.5 * scale, marginTop: 6 * scale, marginBottom: 4 * scale };
 }
 
 function checkRow(scale: number): ViewStyle {
