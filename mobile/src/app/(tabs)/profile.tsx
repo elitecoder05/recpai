@@ -1,7 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -278,7 +280,12 @@ export default function ProfileScreen() {
         ? Number(bodyDraft.heightCm)
         : feetInchesToCm(Number(bodyDraft.heightFt), Number(bodyDraft.heightIn));
     if (!(heightCm >= 100 && heightCm <= 250)) {
-      setBodyError('Enter a height between 100 and 250 cm.');
+      // Name the bounds in the unit the user is typing in. 3 ft 4 in (102 cm) to 8 ft 2 in (249 cm) is the valid feet-and-inches range.
+      setBodyError(
+        heightUnit === 'cm'
+          ? 'Enter a height between 100 and 250 cm.'
+          : 'Enter a height between 3 ft 4 in and 8 ft 2 in.'
+      );
       return;
     }
     if (!(weightKg >= 20 && weightKg <= 300)) {
@@ -581,7 +588,8 @@ export default function ProfileScreen() {
         transparent
         animationType="slide"
         onRequestClose={() => setBodyVisible(false)}>
-        <View style={modalBackdrop}>
+        {/* Lifts the sheet above the keyboard on iOS so the fields and the save button stay reachable. */}
+        <KeyboardAvoidingView style={modalBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <Pressable style={styles.modalDismiss} onPress={() => setBodyVisible(false)} />
           <View style={sheet(scale)}>
             <Text style={sheetTitle(scale)}>Check your BMI</Text>
@@ -658,7 +666,7 @@ export default function ProfileScreen() {
               <Text style={sheetButtonText(scale)}>{savingBody ? 'Checking…' : 'Check my BMI'}</Text>
             </Pressable>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Settings Modal */}
