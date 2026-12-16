@@ -16,6 +16,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { NutriColors } from '@/constants/nutri';
 import { useAppFrame } from '@/hooks/use-app-frame';
 import { GradientButton } from '@/components/gradient-button';
+import { IngredientPicture } from '@/components/ingredient-picture';
 import {
   ArrowLeftIcon,
   CarbsIcon,
@@ -24,7 +25,6 @@ import {
   CloseIcon,
   FatIcon,
   FlameTileIcon,
-  IngredientDotIcon,
   MinusIcon,
   PlusIcon,
   ProteinIcon,
@@ -223,7 +223,7 @@ export default function RecipeDetailScreen() {
                     <View
                       key={`${item.name}-${index}`}
                       style={ingredientRow(scale, index === recipe.groceries.length - 1)}>
-                      <IngredientDotIcon size={24 * scale} />
+                      <IngredientPicture name={item.name} size={36 * scale} fallback="🛒" />
                       <Text style={ingredientName(scale)}>
                         {item.name}{' '}
                         <Text style={ingredientQty(scale)}>
@@ -253,7 +253,7 @@ export default function RecipeDetailScreen() {
                 <View
                   key={`${ingredient.name}-${index}`}
                   style={ingredientRow(scale, index === recipe.ingredients.length - 1)}>
-                  <IngredientDotIcon size={30 * scale} />
+                  <IngredientPicture name={ingredient.name} size={36 * scale} fallback="🥄" />
                   <Text style={ingredientName(scale)}>
                     {ingredient.name}{' '}
                     <Text style={ingredientQty(scale)}>

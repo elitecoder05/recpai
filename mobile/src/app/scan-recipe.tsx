@@ -17,6 +17,7 @@ import { useFocusEffect, useRouter, useLocalSearchParams } from 'expo-router';
 import { NutriColors } from '@/constants/nutri';
 import { useAppFrame } from '@/hooks/use-app-frame';
 import { GradientButton } from '@/components/gradient-button';
+import { IngredientPicture } from '@/components/ingredient-picture';
 import {
   ArrowLeftIcon,
   CarbsIcon,
@@ -25,7 +26,6 @@ import {
   CloseIcon,
   FatIcon,
   FlameTileIcon,
-  IngredientDotIcon,
   MinusIcon,
   PlateCutleryIcon,
   PlusIcon,
@@ -275,7 +275,7 @@ export default function ScanRecipeScreen() {
                   <View
                     key={`${item.name}-${index}`}
                     style={groceryRow(scale, index === recipe.groceries.length - 1)}>
-                    <View style={groceryBullet(scale)} />
+                    <IngredientPicture name={item.name} size={36 * scale} fallback="🛒" />
                     <Text style={groceryName(scale)}>{item.name}</Text>
                     <Text style={groceryQty(scale)}>{scaleQuantity(item.quantity, scaleFactor)}</Text>
                   </View>
@@ -290,7 +290,7 @@ export default function ScanRecipeScreen() {
               <View
                 key={`${ingredient.name}-${index}`}
                 style={ingredientRow(scale, index === recipe.ingredients.length - 1)}>
-                <IngredientDotIcon size={26 * scale} />
+                <IngredientPicture name={ingredient.name} size={36 * scale} fallback="🥄" />
                 <Text style={ingredientName(scale)}>
                   {ingredient.name}{' '}
                   <Text style={ingredientQty(scale)}>
@@ -695,13 +695,6 @@ const groceryRow = (scale: number, last: boolean): ViewStyle => ({
   paddingVertical: 13 * scale,
   borderBottomWidth: last ? 0 : 1,
   borderBottomColor: NutriColors.divider,
-});
-
-const groceryBullet = (scale: number): ViewStyle => ({
-  width: 9 * scale,
-  height: 9 * scale,
-  borderRadius: 5 * scale,
-  backgroundColor: NutriColors.purple,
 });
 
 const groceryName = (scale: number): TextStyle => ({
