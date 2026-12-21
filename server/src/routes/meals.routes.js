@@ -1,7 +1,8 @@
 import { Router } from 'express';
 
 import { requireAuth } from '../lib/auth.js';
-import { markUserActive, todayDateString } from '../lib/streak.js';
+import { isDateString } from '../lib/dates.js';
+import { markUserActive } from '../lib/streak.js';
 import { DailyLog } from '../models/DailyLog.js';
 import { Recipe } from '../models/Recipe.js';
 import { User } from '../models/User.js';
@@ -36,7 +37,8 @@ router.post('/log', requireAuth, async (req, res) => {
     createdAt: new Date(),
   };
 
-  const dateString = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : todayDateString();
+  // Logs are keyed by the device's calendar date, the same key the app shows.
+  const dateString = isDateString(date) ? date : req.localToday;
 
   const log = await DailyLog.findOneAndUpdate(
     { userId: req.userId, date: dateString },
@@ -47,16 +49,13 @@ router.post('/log', requireAuth, async (req, res) => {
   user.totalRecipesCooked = (user.totalRecipesCooked || 0) + 1;
   user.points = (user.points || 0) + 25;
   await user.save();
-  await markUserActive(user);
+  await markUserActive(user, req.localToday);
 
   return res.status(201).json({ log, streak: user.streak, points: user.points });
 });
 
 router.get('/', requireAuth, async (req, res) => {
-  const dateString =
-    typeof req.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date)
-      ? req.query.date
-      : todayDateString();
+  const dateString = isDateString(req.query.date) ? req.query.date : req.localToday;
 
   const log = await DailyLog.findOne({ userId: req.userId, date: dateString });
   return res.json({

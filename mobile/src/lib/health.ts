@@ -398,7 +398,7 @@ export function analyzeBody(body: BodyMetrics, intake: IntakeAssessment | null):
     healthyWeight,
     weightAdvice: category && healthyWeight ? weightAdviceFor(category.key, body.weightKg, healthyWeight) : null,
     ageNote: underAge
-      ? 'Under 18, BMI is judged against age- and sex-specific growth charts, so no category is shown here. A doctor or dietitian can read growth against those charts.'
+      ? 'Under 18, BMI is judged against age- and sex-specific growth charts, so no category is shown here.'
       : null,
     verdict: judged.verdict,
     verdictLabel: judged.verdictLabel,

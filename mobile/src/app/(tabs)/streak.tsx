@@ -3,12 +3,12 @@ import { useCallback, useState } from 'react';
 import { Pressable, ActivityIndicator, ScrollView, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 
 import { NutriColors } from '@/constants/nutri';
 import { useAppFrame } from '@/hooks/use-app-frame';
-import { FlameIcon } from '@/components/dashboard/icons';
-import { ProgressRing } from '@/components/dashboard/ProgressRing';
+import { MotivationCard, type StreakAction } from '@/components/streak/MotivationCard';
+import { StreakHero } from '@/components/streak/StreakHero';
 import {
   BookIcon,
   CheckCircleIcon,
@@ -18,6 +18,7 @@ import {
   TrophyIcon,
 } from '@/components/icons';
 import { api, type StreakPayload } from '@/lib/api';
+import { isTodayDone, motivationLine, streakSuggestions } from '@/lib/streak-motivation';
 
 type RewardCycle = 'weekly' | 'monthly';
 
@@ -79,6 +80,7 @@ export default function StreakScreen() {
   const [claimingDays, setClaimingDays] = useState<number | null>(null);
   const [claimSuccessMessage, setClaimSuccessMessage] = useState<string | null>(null);
   const [rewardCycle, setRewardCycle] = useState<RewardCycle>('weekly');
+  const [committed, setCommitted] = useState(false);
 
   const fetchStreak = useCallback(() => {
     let active = true;
@@ -130,6 +132,23 @@ export default function StreakScreen() {
   const streakMilestones = data?.milestones ?? [];
   const daysToNextMilestone = data?.daysToNextMilestone ?? 0;
 
+  const todayDone = isTodayDone(streakWeek);
+  const nextMilestone = streakMilestones.find((milestone) => milestone.status === 'in-progress') ?? null;
+  const suggestions = streakSuggestions({
+    current: streakStats.currentStreak,
+    todayDone,
+    nextMilestone,
+    daysToNextMilestone,
+  });
+  const motivation = motivationLine(streakStats.currentStreak, todayDone, committed);
+  const action: StreakAction = todayDone
+    ? {
+        label: committed ? "YOU'RE COMMITTED" : "I'M COMMITTED",
+        done: committed,
+        onPress: () => setCommitted(true),
+      }
+    : { label: "LOG TODAY'S MEAL", onPress: () => router.push('/scan') };
+
   if (loading && !data) {
     return (
       <View style={[styles.root, loaderStyle]}>
@@ -147,49 +166,8 @@ export default function StreakScreen() {
         <Text style={title(scale)}>Your Streak</Text>
         <Text style={subtitle(scale)}>Consistency builds results!</Text>
 
-        <View style={ringWrapStyle(scale)}>
-          <ProgressRing
-            size={236 * scale}
-            strokeWidth={15 * scale}
-            trackColor={NutriColors.track}
-            lineCap="round"
-            segments={[{ colors: ['#986B49', '#D6B28C'], startDeg: 40, sweepDeg: 280 }]}>
-            <FlameIcon size={46 * scale} />
-            <Text style={ringValue(scale)}>{streakStats.currentStreak}</Text>
-            <Text style={ringLabel(scale)}>Day Streak</Text>
-          </ProgressRing>
-        </View>
-
-        <View style={weekRow(scale)}>
-          {streakWeek.map((entry) => (
-            <View key={entry.day} style={weekItem}>
-              <View style={weekCircle(entry, scale)}>
-                {entry.done ? (
-                  <CheckIcon size={18 * scale} color="#F7EBDD" />
-                ) : entry.isToday ? (
-                  <StarIcon size={18 * scale} color={NutriColors.primaryDeep} />
-                ) : null}
-              </View>
-              <Text
-                style={[
-                  weekDay(scale),
-                  entry.isToday && { color: NutriColors.primaryDeep, fontWeight: '700' },
-                ]}>
-                {entry.day}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={[card(scale), keepUpCard(scale)]}>
-          <StarIcon size={24 * scale} color={NutriColors.primaryDeep} />
-          <View style={styles.keepUpText}>
-            <Text style={keepUpTitle(scale)}>Keep it up!</Text>
-            <Text style={keepUpBody(scale)}>
-              You&apos;re {daysToNextMilestone} days away from your next milestone.
-            </Text>
-          </View>
-        </View>
+        <StreakHero current={streakStats.currentStreak} week={streakWeek} todayDone={todayDone} />
+        <MotivationCard message={motivation} suggestions={suggestions} action={action} />
 
         {claimSuccessMessage ? (
           <View style={[card(scale), claimBanner(scale)]}>
@@ -355,9 +333,6 @@ const styles = {
     flex: 1,
     backgroundColor: NutriColors.bg,
   } as ViewStyle,
-  keepUpText: {
-    flex: 1,
-  } as ViewStyle,
   milestoneText: {
     flex: 1,
   } as ViewStyle,
@@ -389,87 +364,11 @@ const subtitle = (scale: number): TextStyle => ({
   paddingHorizontal: 26 * scale,
 });
 
-const ringWrapStyle = (scale: number): ViewStyle => ({
-  alignItems: 'center',
-  marginTop: 30 * scale,
-});
-
-const ringValue = (scale: number): TextStyle => ({
-  color: '#27221E',
-  fontSize: 58 * scale,
-  fontWeight: '700',
-  lineHeight: 62 * scale,
-  marginTop: 8 * scale,
-});
-
-const ringLabel = (scale: number): TextStyle => ({
-  color: NutriColors.textDim,
-  fontSize: 16 * scale,
-  fontWeight: '500',
-});
-
-const weekRow = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  marginTop: 30 * scale,
-  paddingHorizontal: 30 * scale,
-});
-
-const weekItem: ViewStyle = {
-  alignItems: 'center',
-};
-
-const weekCircle = (
-  entry: { day: string; done: boolean; isToday: boolean },
-  scale: number
-): ViewStyle => ({
-  width: 40 * scale,
-  height: 40 * scale,
-  borderRadius: 20 * scale,
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: entry.done ? '#788B68' : 'transparent',
-  borderWidth: 1.6,
-  borderColor: entry.done
-    ? '#788B68'
-    : entry.isToday
-      ? NutriColors.primaryDeep
-      : NutriColors.track,
-});
-
-const weekDay = (scale: number): TextStyle => ({
-  color: NutriColors.textFaint,
-  fontSize: 11.5 * scale,
-  marginTop: 8 * scale,
-});
-
 const card = (scale: number): ViewStyle => ({
   backgroundColor: NutriColors.card,
   borderRadius: 20 * scale,
   borderWidth: 1,
   borderColor: NutriColors.borderMuted,
-});
-
-const keepUpCard = (scale: number): ViewStyle => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: 14 * scale,
-  padding: 18 * scale,
-  marginHorizontal: 26 * scale,
-  marginTop: 26 * scale,
-});
-
-const keepUpTitle = (scale: number): TextStyle => ({
-  color: '#27221E',
-  fontSize: 17 * scale,
-  fontWeight: '700',
-});
-
-const keepUpBody = (scale: number): TextStyle => ({
-  color: NutriColors.textDim,
-  fontSize: 14 * scale,
-  marginTop: 4 * scale,
-  lineHeight: 20 * scale,
 });
 
 const sectionTitle = (scale: number): TextStyle => ({

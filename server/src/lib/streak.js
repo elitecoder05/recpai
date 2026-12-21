@@ -1,4 +1,5 @@
 import { DailyLog } from '../models/DailyLog.js';
+import { shiftDate, utcDateString, weekdayIndex, weekdayName } from './dates.js';
 
 export const MILESTONES = [
   { days: 14, name: 'Fortnight Warrior', reward: 'Consistency badge + 200 pts' },
@@ -6,19 +7,11 @@ export const MILESTONES = [
   { days: 90, name: 'Three-Month Legend', reward: 'Exclusive avatar + 1000 pts' },
 ];
 
-export function todayDateString(offsetDays = 0) {
-  const date = new Date();
-  date.setDate(date.getDate() + offsetDays);
-  return date.toISOString().slice(0, 10);
-}
-
-function dayLabel(dateString) {
-  return new Date(`${dateString}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
-}
-
-export async function markUserActive(user) {
-  const today = todayDateString();
-
+/**
+ * Records activity on `today`, the device's calendar date (see lib/dates.js), and recomputes
+ * the streak from the meal days stored for this user.
+ */
+export async function markUserActive(user, today = utcDateString()) {
   const logs = await DailyLog.find({ userId: user.id, 'meals.0': { $exists: true } })
     .sort({ date: -1 })
     .limit(400)
@@ -26,17 +19,14 @@ export async function markUserActive(user) {
   const mealDays = new Set(logs.map((log) => log.date));
 
   let current = 0;
-  const cursor = new Date();
-  if (!mealDays.has(today)) {
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  while (mealDays.has(cursor.toISOString().slice(0, 10))) {
+  let cursor = mealDays.has(today) ? today : shiftDate(today, -1);
+  while (mealDays.has(cursor)) {
     current += 1;
-    cursor.setDate(cursor.getDate() - 1);
+    cursor = shiftDate(cursor, -1);
   }
 
   if (current === 0 && user.streak?.lastActiveDate) {
-    const yesterday = todayDateString(-1);
+    const yesterday = shiftDate(today, -1);
     current =
       user.streak.lastActiveDate === today
         ? user.streak.current || 1
@@ -57,14 +47,10 @@ export async function markUserActive(user) {
   return user.streak;
 }
 
-export async function buildStreakPayload(user) {
-  const weekStart = new Date();
-  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-  const weekDates = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(weekStart);
-    date.setDate(weekStart.getDate() + index);
-    return date.toISOString().slice(0, 10);
-  });
+/** Streak summary for the streak screen. The week runs Sunday to Saturday around `today`. */
+export async function buildStreakPayload(user, today = utcDateString()) {
+  const weekStart = shiftDate(today, -weekdayIndex(today));
+  const weekDates = Array.from({ length: 7 }, (_, index) => shiftDate(weekStart, index));
 
   const logs = await DailyLog.find({
     userId: user.id,
@@ -73,10 +59,10 @@ export async function buildStreakPayload(user) {
   }).select('date');
 
   const activeDates = new Set(logs.map((log) => log.date));
-  const today = todayDateString();
 
-  const week = weekDates.map((date, index) => ({
-    day: dayLabel(date),
+  const week = weekDates.map((date) => ({
+    day: weekdayName(date),
+    dayNumber: Number(date.slice(8, 10)),
     done: activeDates.has(date) || (date === today && user.streak?.lastActiveDate === today),
     isToday: date === today,
   }));

@@ -140,10 +140,7 @@ export function BodyHealthCard({ body, analysis, onCheck }: BodyHealthCardProps)
         <Text style={secondaryButtonText(scale)}>Update details</Text>
       </Pressable>
 
-      <Text style={disclaimer(scale)}>
-        General guidance based on your BMI and logged meals, not medical advice. Talk to a doctor or dietitian for
-        health concerns.
-      </Text>
+      <Text style={disclaimer(scale)}>This is according to your body weight.</Text>
     </View>
   );
 }

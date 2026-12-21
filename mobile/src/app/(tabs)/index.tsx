@@ -35,6 +35,7 @@ import { MacroSummary } from '@/components/dashboard/MacroSummary';
 import { NutritionTabs } from '@/components/dashboard/NutritionTabs';
 import { SearchBar } from '@/components/dashboard/SearchBar';
 import { SearchResults } from '@/components/dashboard/SearchResults';
+import { WeekStreakRow, type WeekStreakDay } from '@/components/dashboard/WeekStreakRow';
 import { WeeklyBarChart } from '@/components/dashboard/WeeklyBarChart';
 import {
   CarbsIcon,
@@ -63,6 +64,7 @@ export default function DashboardScreen() {
   const [query, setQuery] = useState('');
   const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
   const [savedLoading, setSavedLoading] = useState(false);
+  const [streakWeek, setStreakWeek] = useState<WeekStreakDay[]>([]);
 
   const loadSavedRecipes = useCallback(async () => {
     setSavedLoading(true);
@@ -120,6 +122,15 @@ export default function DashboardScreen() {
       })
       .finally(() => {
         if (active) setLoading(false);
+      });
+
+    api
+      .streak()
+      .then((payload) => {
+        if (active) setStreakWeek(payload.streak.week);
+      })
+      .catch(() => {
+        if (active) setStreakWeek([]);
       });
 
     return () => {
@@ -243,6 +254,7 @@ export default function DashboardScreen() {
             />
 
             <NutritionTabs active={activeTab} onChange={setActiveTab} />
+            <WeekStreakRow week={streakWeek} />
             <View style={divider(scale, 'top')} />
 
             {loading || !stat || !series ? (

@@ -12,7 +12,7 @@ router.get('/', requireAuth, async (req, res) => {
     return res.status(404).json({ message: 'User not found.' });
   }
 
-  const streak = await buildStreakPayload(user);
+  const streak = await buildStreakPayload(user, req.localToday);
   return res.json({ streak });
 });
 
@@ -61,7 +61,7 @@ router.post('/claim', requireAuth, async (req, res) => {
   }
 
   await user.save();
-  const streak = await buildStreakPayload(user);
+  const streak = await buildStreakPayload(user, req.localToday);
   return res.json({
     streak,
     user: {

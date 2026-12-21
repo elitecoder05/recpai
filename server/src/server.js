@@ -12,6 +12,7 @@ import nutritionRoutes from './routes/nutrition.routes.js';
 import recipesRoutes from './routes/recipes.routes.js';
 import streakRoutes from './routes/streak.routes.js';
 import subscriptionRoutes from './routes/subscription.routes.js';
+import { parseLocalDate, utcDateString } from './lib/dates.js';
 import { seedDemoData } from './lib/seed.js';
 
 const app = express();
@@ -23,6 +24,11 @@ app.use(
   })
 );
 app.use(express.json({ limit: '12mb' }));
+// Day keys follow the device's calendar date (sent as X-Local-Date); UTC is the fallback.
+app.use((req, _res, next) => {
+  req.localToday = parseLocalDate(req.get('X-Local-Date')) ?? utcDateString();
+  next();
+});
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);

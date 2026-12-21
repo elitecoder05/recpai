@@ -86,7 +86,7 @@
 - Goals editor modal — calories, protein, carbs, fat with inline validation
 - Saved recipes modal with recipe cards and delete capability
 - Subscription section with current plan display
-- Plan toggle: Monthly ($9.99/mo) / Yearly ($79.99/yr)
+- Plan toggle: Monthly ($9/mo, "Clever Choice" badge) / Yearly ($90/yr, "Smart Choice" badge)
 - Purchase demo flow with confirmation (clearly labelled "Demo Purchase")
 - Cancel subscription (reverts to Free)
 - Milestone rewards can grant Premium subscription

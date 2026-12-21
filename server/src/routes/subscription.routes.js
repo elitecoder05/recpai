@@ -6,8 +6,8 @@ import { User } from '../models/User.js';
 const router = Router();
 
 const PLANS = {
-  monthly: { label: 'Monthly', price: '$9.99', days: 30 },
-  yearly: { label: 'Yearly', price: '$79.99', days: 365 },
+  monthly: { label: 'Monthly', price: '$9', days: 30 },
+  yearly: { label: 'Yearly', price: '$90', days: 365 },
 };
 
 router.get('/', requireAuth, async (req, res) => {

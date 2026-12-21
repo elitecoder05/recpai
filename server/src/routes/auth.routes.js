@@ -66,7 +66,7 @@ router.post('/login', async (req, res) => {
     return res.status(401).json({ message: 'Invalid credentials.' });
   }
 
-  await markUserActive(user);
+  await markUserActive(user, req.localToday);
   const token = signToken(user.id);
   return res.json(createSessionPayload(user, token));
 });
@@ -77,7 +77,7 @@ router.get('/me', requireAuth, async (req, res) => {
     return res.status(404).json({ message: 'User not found.' });
   }
 
-  await markUserActive(user);
+  await markUserActive(user, req.localToday);
   return res.json(createSessionPayload(user));
 });
 

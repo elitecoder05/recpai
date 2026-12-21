@@ -116,12 +116,21 @@ export interface StreakMilestone {
   claimed?: boolean;
 }
 
+export interface StreakWeekDay {
+  /** Short weekday name, e.g. "Mon". */
+  day: string;
+  /** Day of the month, shown for days not yet logged. */
+  dayNumber: number;
+  done: boolean;
+  isToday: boolean;
+}
+
 export interface StreakPayload {
   current: number;
   longest: number;
   totalRecipesCooked: number;
   points: number;
-  week: { day: string; done: boolean; isToday: boolean }[];
+  week: StreakWeekDay[];
   milestones: StreakMilestone[];
   daysToNextMilestone: number;
 }
@@ -269,6 +278,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     method,
     headers: {
       'Content-Type': 'application/json',
+      // The device's calendar date: the server counts meal days and streak days by it.
+      'X-Local-Date': toLocalDateString(new Date()),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),

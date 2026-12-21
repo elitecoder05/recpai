@@ -65,7 +65,7 @@ const MENU_ROWS = [
 type Plan = 'monthly' | 'yearly';
 type InfoKey = 'help' | 'privacy' | 'about' | 'contact';
 
-const PLAN_PRICES: Record<Plan, string> = { monthly: '$9.99', yearly: '$79.99' };
+const PLAN_PRICES: Record<Plan, string> = { monthly: '$9', yearly: '$90' };
 
 const SETTINGS_INFO_ROWS: { key: InfoKey; label: string; icon: React.ReactElement }[] = [
   { key: 'help', label: 'Help Center', icon: <BookIcon size={20} color={NutriColors.blue} /> },
@@ -494,17 +494,18 @@ export default function ProfileScreen() {
                     active={plan === 'monthly'}
                     onPress={() => setPlan('monthly')}
                     name="Monthly"
-                    price="$9.99"
+                    price={PLAN_PRICES.monthly}
                     caption="per month"
+                    badge="Clever Choice"
                     scale={scale}
                   />
                   <PlanCard
                     active={plan === 'yearly'}
                     onPress={() => setPlan('yearly')}
                     name="Yearly"
-                    price="$79.99"
-                    caption="save 33%"
-                    badge="Best value"
+                    price={PLAN_PRICES.yearly}
+                    caption="save 17%"
+                    badge="Smart Choice"
                     scale={scale}
                   />
                 </View>
@@ -1319,6 +1320,7 @@ const planCard = (active: boolean, scale: number): ViewStyle => ({
 const planBadge = (scale: number): ViewStyle => ({
   position: 'absolute',
   top: -10 * scale,
+  right: 10 * scale,
   paddingHorizontal: 9 * scale,
   paddingVertical: 3 * scale,
   borderRadius: 7 * scale,
