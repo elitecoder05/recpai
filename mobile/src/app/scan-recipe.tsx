@@ -13,6 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NutriColors } from '@/constants/nutri';
 import { useAppFrame } from '@/hooks/use-app-frame';
@@ -41,6 +42,7 @@ type Phase = 'generating' | 'ready' | 'error';
 
 export default function ScanRecipeScreen() {
   const { scale } = useAppFrame();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{ cuisine?: string; servings?: string }>();
 
@@ -116,7 +118,7 @@ export default function ScanRecipeScreen() {
 
   if (phase === 'generating') {
     return (
-      <View style={styles.centerRoot}>
+      <View style={[styles.centerRoot, { paddingTop: insets.top }]}>
         <StatusBar style="dark" />
         <View style={generatingCard(scale)}>
           <SparkleIcon size={44 * scale} color={NutriColors.primaryDeep} />
@@ -133,7 +135,7 @@ export default function ScanRecipeScreen() {
 
   if (phase === 'error' || !recipe) {
     return (
-      <View style={styles.centerRoot}>
+      <View style={[styles.centerRoot, { paddingTop: insets.top }]}>
         <StatusBar style="dark" />
         <View style={generatingCard(scale)}>
           <Text style={generatingTitle(scale)}>Scan failed</Text>
@@ -147,7 +149,7 @@ export default function ScanRecipeScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar style="dark" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 48 * scale }}>
         <View style={heroWrap(scale)}>

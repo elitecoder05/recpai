@@ -1,46 +1,63 @@
 import { DailyLog } from '../models/DailyLog.js';
 import { shiftDate, utcDateString, weekdayIndex, weekdayName } from './dates.js';
 
+// Streak goals follow the product plan: one week, one month, then two months of daily logging.
 export const MILESTONES = [
-  { days: 14, name: 'Fortnight Warrior', reward: 'Consistency badge + 200 pts' },
-  { days: 45, name: '45-Day Master', reward: '1 month of Premium free' },
-  { days: 90, name: 'Three-Month Legend', reward: 'Exclusive avatar + 1000 pts' },
+  { days: 7, name: 'Week Warrior', reward: 'Consistency badge + 200 pts' },
+  { days: 30, name: 'Month Master', reward: '1 month of Premium free' },
+  { days: 60, name: 'Two-Month Legend', reward: 'Exclusive avatar + 1000 pts' },
 ];
 
 /**
- * Records activity on `today`, the device's calendar date (see lib/dates.js), and recomputes
- * the streak from the meal days stored for this user.
+ * Dates (device calendar dates, see lib/dates.js) on which the user logged a meal, newest first.
+ * Only a logged meal counts as a streak day. Opening the app or logging in does not.
  */
-export async function markUserActive(user, today = utcDateString()) {
-  const logs = await DailyLog.find({ userId: user.id, 'meals.0': { $exists: true } })
+async function loggedMealDates(userId) {
+  const logs = await DailyLog.find({ userId, 'meals.0': { $exists: true } })
     .sort({ date: -1 })
     .limit(400)
     .select('date');
-  const mealDays = new Set(logs.map((log) => log.date));
+  return logs.map((log) => log.date);
+}
 
-  let current = 0;
-  let cursor = mealDays.has(today) ? today : shiftDate(today, -1);
-  while (mealDays.has(cursor)) {
-    current += 1;
+/** Consecutive logged days ending at `today`. Until today is logged, the run ends yesterday. */
+function currentRun(loggedDates, today) {
+  const logged = new Set(loggedDates);
+  let cursor = logged.has(today) ? today : shiftDate(today, -1);
+  let run = 0;
+  while (logged.has(cursor)) {
+    run += 1;
     cursor = shiftDate(cursor, -1);
   }
+  return run;
+}
 
-  if (current === 0 && user.streak?.lastActiveDate) {
-    const yesterday = shiftDate(today, -1);
-    current =
-      user.streak.lastActiveDate === today
-        ? user.streak.current || 1
-        : user.streak.lastActiveDate === yesterday
-          ? (user.streak.current || 0) + 1
-          : 1;
+/** Longest run of consecutive logged days in `loggedDates`. */
+function longestRun(loggedDates) {
+  const ordered = [...new Set(loggedDates)].sort();
+  let best = 0;
+  let run = 0;
+  let previous = null;
+  for (const date of ordered) {
+    run = previous !== null && shiftDate(previous, 1) === date ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = date;
   }
-  if (current === 0) {
-    current = 1;
-  }
+  return best;
+}
 
+/** Current streak length for `user` as of `today`, counted from their logged meal days. */
+export async function currentStreak(user, today = utcDateString()) {
+  return currentRun(await loggedMealDates(user.id), today);
+}
+
+/** Called after the user logs a meal on `today`. Stores the updated streak summary on the user. */
+export async function recordMealLogged(user, today = utcDateString()) {
+  const dates = await loggedMealDates(user.id);
+  const current = currentRun(dates, today);
   user.streak = {
     current,
-    longest: Math.max(user.streak?.longest || 0, current),
+    longest: Math.max(user.streak?.longest || 0, current, longestRun(dates)),
     lastActiveDate: today,
   };
   await user.save();
@@ -49,27 +66,22 @@ export async function markUserActive(user, today = utcDateString()) {
 
 /** Streak summary for the streak screen. The week runs Sunday to Saturday around `today`. */
 export async function buildStreakPayload(user, today = utcDateString()) {
+  const dates = await loggedMealDates(user.id);
+  const logged = new Set(dates);
+  const current = currentRun(dates, today);
+
   const weekStart = shiftDate(today, -weekdayIndex(today));
-  const weekDates = Array.from({ length: 7 }, (_, index) => shiftDate(weekStart, index));
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const date = shiftDate(weekStart, index);
+    return {
+      day: weekdayName(date),
+      dayNumber: Number(date.slice(8, 10)),
+      done: logged.has(date),
+      isToday: date === today,
+    };
+  });
 
-  const logs = await DailyLog.find({
-    userId: user.id,
-    date: { $in: weekDates },
-    'meals.0': { $exists: true },
-  }).select('date');
-
-  const activeDates = new Set(logs.map((log) => log.date));
-
-  const week = weekDates.map((date) => ({
-    day: weekdayName(date),
-    dayNumber: Number(date.slice(8, 10)),
-    done: activeDates.has(date) || (date === today && user.streak?.lastActiveDate === today),
-    isToday: date === today,
-  }));
-
-  const current = user.streak?.current || 0;
   const nextMilestone = MILESTONES.find((milestone) => milestone.days > current);
-
   const claimedSet = new Set((user.claimedMilestones || []).map(Number));
 
   const milestones = MILESTONES.map((milestone) => ({
@@ -81,7 +93,7 @@ export async function buildStreakPayload(user, today = utcDateString()) {
 
   return {
     current,
-    longest: user.streak?.longest || 0,
+    longest: Math.max(user.streak?.longest || 0, current, longestRun(dates)),
     totalRecipesCooked: user.totalRecipesCooked || 0,
     points: user.points || 0,
     week,

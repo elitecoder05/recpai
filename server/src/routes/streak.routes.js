@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { requireAuth } from '../lib/auth.js';
-import { buildStreakPayload, MILESTONES } from '../lib/streak.js';
+import { buildStreakPayload, currentStreak, MILESTONES } from '../lib/streak.js';
 import { User } from '../models/User.js';
 
 const router = Router();
@@ -29,8 +29,8 @@ router.post('/claim', requireAuth, async (req, res) => {
     return res.status(400).json({ message: 'Invalid milestone.' });
   }
 
-  const currentStreak = user.streak?.current || 0;
-  if (currentStreak < milestone.days) {
+  const streakDays = await currentStreak(user, req.localToday);
+  if (streakDays < milestone.days) {
     return res.status(400).json({ message: 'Milestone not yet reached.' });
   }
 
@@ -42,10 +42,10 @@ router.post('/claim', requireAuth, async (req, res) => {
   user.claimedMilestones.push(milestone.days);
 
   let rewardMessage = '';
-  if (milestone.days === 14) {
+  if (milestone.days === 7) {
     user.points = (user.points || 0) + 200;
-    rewardMessage = 'Claimed 200 points and Fortnight Warrior badge!';
-  } else if (milestone.days === 45) {
+    rewardMessage = 'Claimed 200 points and Week Warrior badge!';
+  } else if (milestone.days === 30) {
     const renewsAt = new Date();
     renewsAt.setDate(renewsAt.getDate() + 30);
     user.subscription = {
@@ -55,9 +55,9 @@ router.post('/claim', requireAuth, async (req, res) => {
     };
     user.points = (user.points || 0) + 500;
     rewardMessage = 'Unlocked 1 month of Free Premium and 500 points!';
-  } else if (milestone.days === 90) {
+  } else if (milestone.days === 60) {
     user.points = (user.points || 0) + 1000;
-    rewardMessage = 'Claimed 1,000 points and Three-Month Legend exclusive avatar!';
+    rewardMessage = 'Claimed 1,000 points and Two-Month Legend exclusive avatar!';
   }
 
   await user.save();

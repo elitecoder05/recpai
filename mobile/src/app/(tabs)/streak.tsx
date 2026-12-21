@@ -54,8 +54,8 @@ const REWARD_CATALOG: Record<RewardCycle, RewardItem[]> = {
   monthly: [
     {
       key: 'month-master',
-      title: '45-Day Master',
-      requirement: 'Keep a 45-day cooking streak',
+      title: 'Month Master',
+      requirement: 'Keep a 30-day logging streak',
       reward: '1 month of Premium free',
     },
     {
@@ -177,6 +177,9 @@ export default function StreakScreen() {
         ) : null}
 
         <Text style={sectionTitle(scale)}>Milestones &amp; Rewards</Text>
+        <Text style={ruleText(scale)}>
+          A day counts only when you log a meal yourself. Miss a day and the streak starts again from zero.
+        </Text>
         <View style={milestoneList(scale)}>
           {streakMilestones.map((milestone) => {
             const milestoneProgress =
@@ -369,6 +372,14 @@ const card = (scale: number): ViewStyle => ({
   borderRadius: 20 * scale,
   borderWidth: 1,
   borderColor: NutriColors.borderMuted,
+});
+
+const ruleText = (scale: number): TextStyle => ({
+  color: NutriColors.textFaint,
+  fontSize: 12.5 * scale,
+  lineHeight: 18 * scale,
+  marginTop: 6 * scale,
+  paddingHorizontal: 26 * scale,
 });
 
 const sectionTitle = (scale: number): TextStyle => ({

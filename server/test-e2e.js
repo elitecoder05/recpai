@@ -202,18 +202,27 @@ async function runTests() {
     const streakRes = await request(server, 'GET', '/api/streak', authHeaders);
     check('Get Streak', streakRes.status === 200 && streakRes.data.streak.current >= 1, `HTTP ${streakRes.status}`);
 
-    // 13. Claim Milestone. Milestones are 14, 45 and 90 days (MILESTONES in src/lib/streak.js).
+    // 13. Claim Milestone. Milestones are 7, 30 and 60 days (MILESTONES in src/lib/streak.js).
+    // Today's meal is logged above; seed the six days before it so the streak reaches 7.
     const { User } = await import('./src/models/User.js');
+    const { DailyLog } = await import('./src/models/DailyLog.js');
+    const { shiftDate } = await import('./src/lib/dates.js');
     const userDoc = await User.findOne({ email: testEmail });
-    userDoc.streak = { current: 14, longest: 14, lastActiveDate: new Date().toISOString().slice(0, 10) };
-    await userDoc.save();
+    const serverToday = mealsRes.data.log.date;
+    for (let offset = 1; offset <= 6; offset += 1) {
+      await DailyLog.findOneAndUpdate(
+        { userId: userDoc.id, date: shiftDate(serverToday, -offset) },
+        { $push: { meals: { title: 'Seeded meal', calories: 400, protein: 20, carbs: 40, fat: 10 } } },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      );
+    }
 
-    const tooEarlyRes = await request(server, 'POST', '/api/streak/claim', authHeaders, { days: 45 });
+    const tooEarlyRes = await request(server, 'POST', '/api/streak/claim', authHeaders, { days: 30 });
     check('Milestone locked until streak reaches it', tooEarlyRes.status === 400, `HTTP ${tooEarlyRes.status}`);
 
-    const claimRes = await request(server, 'POST', '/api/streak/claim', authHeaders, { days: 14 });
+    const claimRes = await request(server, 'POST', '/api/streak/claim', authHeaders, { days: 7 });
     check(
-      'Claim Milestone (14 days)',
+      'Claim Milestone (7 days)',
       claimRes.status === 200 && String(claimRes.data.message).includes('200 points'),
       `HTTP ${claimRes.status} ${claimRes.data?.message || ''}`.trim()
     );

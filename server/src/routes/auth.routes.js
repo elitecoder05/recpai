@@ -3,7 +3,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 
 import { requireAuth, signToken } from '../lib/auth.js';
-import { markUserActive } from '../lib/streak.js';
+import { currentStreak } from '../lib/streak.js';
 import { User } from '../models/User.js';
 
 const router = Router();
@@ -66,7 +66,6 @@ router.post('/login', async (req, res) => {
     return res.status(401).json({ message: 'Invalid credentials.' });
   }
 
-  await markUserActive(user, req.localToday);
   const token = signToken(user.id);
   return res.json(createSessionPayload(user, token));
 });
@@ -77,7 +76,6 @@ router.get('/me', requireAuth, async (req, res) => {
     return res.status(404).json({ message: 'User not found.' });
   }
 
-  await markUserActive(user, req.localToday);
   return res.json(createSessionPayload(user));
 });
 
@@ -163,7 +161,7 @@ router.get('/stats', requireAuth, async (req, res) => {
 
   return res.json({
     stats: {
-      streak: user.streak?.current || 0,
+      streak: await currentStreak(user, req.localToday),
       recipes: recipesCount,
       points: user.points || 0,
       groups: groupsCount,

@@ -15,6 +15,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NutriColors } from '@/constants/nutri';
 import { useAppFrame } from '@/hooks/use-app-frame';
@@ -44,6 +45,7 @@ const CUISINES = [
 
 export default function ScanOptionsScreen() {
   const { scale } = useAppFrame();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const [cuisine, setCuisine] = useState<string | null>(null);
   const [servings, setServings] = useState(2);
@@ -103,7 +105,7 @@ export default function ScanOptionsScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar style="dark" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 * scale }}>
         <View style={headerRow(scale)}>

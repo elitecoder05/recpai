@@ -2,7 +2,7 @@ import { Router } from 'express';
 
 import { requireAuth } from '../lib/auth.js';
 import { isDateString } from '../lib/dates.js';
-import { markUserActive } from '../lib/streak.js';
+import { recordMealLogged } from '../lib/streak.js';
 import { DailyLog } from '../models/DailyLog.js';
 import { Recipe } from '../models/Recipe.js';
 import { User } from '../models/User.js';
@@ -49,7 +49,7 @@ router.post('/log', requireAuth, async (req, res) => {
   user.totalRecipesCooked = (user.totalRecipesCooked || 0) + 1;
   user.points = (user.points || 0) + 25;
   await user.save();
-  await markUserActive(user, req.localToday);
+  await recordMealLogged(user, req.localToday);
 
   return res.status(201).json({ log, streak: user.streak, points: user.points });
 });

@@ -22,6 +22,8 @@ import { useAppFrame } from '@/hooks/use-app-frame';
 import {
   CloseIcon,
   FlashIcon,
+  MinusIcon,
+  PlusIcon,
   SparkleIcon,
   UploadPicIcon,
   UtensilsIcon,
@@ -88,11 +90,18 @@ export default function ScanScreen() {
   const cameraRef = useRef<CameraView>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [flashOn, setFlashOn] = useState(false);
+  const [zoom, setZoom] = useState(0);
   const [capturing, setCapturing] = useState(false);
   const [galleryVisible, setGalleryVisible] = useState(false);
   const [upsellVisible, setUpsellVisible] = useState(false);
 
   const granted = permission?.granted ?? false;
+  const ZOOM_STEP = 0.1;
+
+  // Zoom is a 0–1 fraction of the device's maximum zoom; 0 is not zoomed.
+  function zoomBy(step: number) {
+    setZoom((value) => Math.min(1, Math.max(0, Math.round((value + step) * 10) / 10)));
+  }
 
   async function ensureScanCredit(): Promise<boolean> {
     if (await canScanForFree()) return true;
@@ -206,6 +215,7 @@ export default function ScanScreen() {
             style={styles.camera}
             facing="back"
             enableTorch={flashOn}
+            zoom={zoom}
           />
         ) : (
           <View style={styles.permissionBody}>
@@ -259,12 +269,26 @@ export default function ScanScreen() {
           </Pressable>
         </View>
 
-        <View style={hintWrap(scale)} pointerEvents="none">
-          <Text style={hintTitle(scale)}>Point the camera at your Food</Text>
-          <Text style={hintBody(scale)}>
-            We&apos;ll analyze it and create a recipe — you pick the cuisine style and servings.
-          </Text>
-        </View>
+        {granted ? (
+          <View style={zoomPill(scale)}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Zoom in"
+              disabled={zoom >= 1}
+              onPress={() => zoomBy(ZOOM_STEP)}
+              style={zoomButton(scale, zoom >= 1)}>
+              <PlusIcon size={20 * scale} color="#F5F1E8" />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Zoom out"
+              disabled={zoom <= 0}
+              onPress={() => zoomBy(-ZOOM_STEP)}
+              style={zoomButton(scale, zoom <= 0)}>
+              <MinusIcon size={20 * scale} color="#F5F1E8" />
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
       {/* Gallery & Sample Food Modal */}
@@ -458,27 +482,27 @@ const shutterInner = (scale: number, capturing: boolean): ViewStyle => ({
   opacity: capturing ? 0.5 : 1,
 });
 
-const hintWrap = (scale: number): ViewStyle => ({
+const zoomPill = (scale: number): ViewStyle => ({
   position: 'absolute',
-  bottom: 150 * scale,
-  left: 0,
-  right: 0,
+  right: 16 * scale,
+  bottom: 340 * scale,
   alignItems: 'center',
-  paddingHorizontal: 40 * scale,
+  gap: 8 * scale,
+  paddingVertical: 8 * scale,
+  paddingHorizontal: 6 * scale,
+  borderRadius: 24 * scale,
+  backgroundColor: 'rgba(39, 34, 30, 0.65)',
+  borderWidth: 1,
+  borderColor: 'rgba(255, 255, 255, 0.14)',
 });
 
-const hintTitle = (scale: number): TextStyle => ({
-  color: '#F5F1E8',
-  fontSize: 21 * scale,
-  fontWeight: '700',
-});
-
-const hintBody = (scale: number): TextStyle => ({
-  color: 'rgba(247, 235, 221, 0.85)',
-  fontSize: 13.5 * scale,
-  textAlign: 'center',
-  lineHeight: 20 * scale,
-  marginTop: 8 * scale,
+const zoomButton = (scale: number, disabled: boolean): ViewStyle => ({
+  width: 44 * scale,
+  height: 44 * scale,
+  borderRadius: 22 * scale,
+  alignItems: 'center',
+  justifyContent: 'center',
+  opacity: disabled ? 0.35 : 1,
 });
 
 const permissionTitle = (scale: number): TextStyle => ({

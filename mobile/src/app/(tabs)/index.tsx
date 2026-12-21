@@ -32,7 +32,6 @@ import { CalorieProgressRing } from '@/components/dashboard/CalorieProgressRing'
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
 import { DateSelector } from '@/components/dashboard/DateSelector';
 import { MacroSummary } from '@/components/dashboard/MacroSummary';
-import { NutritionTabs } from '@/components/dashboard/NutritionTabs';
 import { SearchBar } from '@/components/dashboard/SearchBar';
 import { SearchResults } from '@/components/dashboard/SearchResults';
 import { WeekStreakRow, type WeekStreakDay } from '@/components/dashboard/WeekStreakRow';
@@ -55,7 +54,8 @@ export default function DashboardScreen() {
   const { scale } = useAppFrame();
   const { user } = useAuth();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<NutrientKey>('calories');
+  // The nutrient tabs are gone, so the ring and chart always show calories.
+  const activeTab: NutrientKey = 'calories';
   const [date, setDate] = useState(() => new Date());
   const [summary, setSummary] = useState<NutritionSummary | null>(null);
   const [meals, setMeals] = useState<LoggedMeal[]>([]);
@@ -253,7 +253,6 @@ export default function DashboardScreen() {
               }}
             />
 
-            <NutritionTabs active={activeTab} onChange={setActiveTab} />
             <WeekStreakRow week={streakWeek} />
             <View style={divider(scale, 'top')} />
 
