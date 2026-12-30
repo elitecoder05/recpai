@@ -38,14 +38,22 @@ type RewardItem = {
   reward: string;
 };
 
-/** Badge artwork from the achievement spec, keyed by streak days. */
-const BADGE_IMAGES: Record<number, ImageSourcePropType> = {
+const BADGE_IMAGES = {
   7: require('@/assets/images/badges/badge-7.jpeg'),
   30: require('@/assets/images/badges/badge-30.jpeg'),
   90: require('@/assets/images/badges/badge-90.jpeg'),
   180: require('@/assets/images/badges/badge-180.jpeg'),
-  365: require('@/assets/images/badges/badge-365.jpeg'),
-};
+  360: require('@/assets/images/badges/badge-365.jpeg'),
+} as const;
+
+/** Badge artwork tier for a milestone: the nearest tier at or below its day count. */
+function badgeForDays(days: number): ImageSourcePropType {
+  if (days >= 360) return BADGE_IMAGES[360];
+  if (days >= 180) return BADGE_IMAGES[180];
+  if (days >= 90) return BADGE_IMAGES[90];
+  if (days >= 30) return BADGE_IMAGES[30];
+  return BADGE_IMAGES[7];
+}
 
 /** Exact reward values are still being finalized — treat as placeholders. */
 const REWARD_CATALOG: Record<RewardCycle, RewardItem[]> = {
@@ -200,13 +208,11 @@ export default function StreakScreen() {
         </Text>
         <View style={milestoneList(scale)}>
           {streakMilestones.map((milestone) => {
-            const milestoneProgress =
-              milestone.days > 0 ? Math.min(1, streakStats.currentStreak / milestone.days) : 0;
             return (
               <View key={milestone.name} style={[card(scale), milestoneCard(scale)]}>
                 <View style={milestoneIcon(milestone.status, scale)}>
                   <Image
-                    source={BADGE_IMAGES[milestone.days]}
+                    source={badgeForDays(milestone.days)}
                     resizeMode="cover"
                     style={badgeImage(milestone.status, scale)}
                   />
@@ -215,22 +221,15 @@ export default function StreakScreen() {
                   <Text style={milestoneName(scale)}>
                     {`${milestone.days} days – ${milestone.name}`}
                   </Text>
-                  {milestone.legendary ? (
-                    <View style={legendaryChip(scale)}>
-                      <Text style={legendaryChipText(scale)}>Legendary achievement</Text>
-                    </View>
-                  ) : null}
                   <Text style={milestoneReward(scale)}>{milestone.reward}</Text>
-                  {milestone.status === 'in-progress' ? (
-                    <View style={progressTrack(scale)}>
-                      <LinearGradient
-                        colors={['#D6B28C', '#986B49']}
-                        start={{ x: 0, y: 0.5 }}
-                        end={{ x: 1, y: 0.5 }}
-                        style={progressFill(milestoneProgress)}
-                      />
-                    </View>
-                  ) : null}
+                  <View style={progressTrack(scale)}>
+                    <LinearGradient
+                      colors={['#D6B28C', '#986B49']}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={progressFill(milestone.progress)}
+                    />
+                  </View>
                 </View>
               {milestone.status === 'completed' ? (
                 milestone.claimed ? (
@@ -448,20 +447,7 @@ const rewardBadgeImage = (scale: number): ImageStyle => ({
   borderRadius: 14 * scale,
 });
 
-const legendaryChip = (scale: number): ViewStyle => ({
-  alignSelf: 'flex-start',
-  marginTop: 5 * scale,
-  paddingHorizontal: 9 * scale,
-  paddingVertical: 3 * scale,
-  borderRadius: 8 * scale,
-  backgroundColor: 'rgba(94, 115, 80, 0.16)',
-});
 
-const legendaryChipText = (scale: number): TextStyle => ({
-  color: '#5E7350',
-  fontSize: 11 * scale,
-  fontWeight: '600',
-});
 
 const milestoneName = (scale: number): TextStyle => ({
   color: '#27221E',

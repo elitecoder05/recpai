@@ -1,14 +1,39 @@
 import { DailyLog } from '../models/DailyLog.js';
 import { shiftDate, utcDateString, weekdayIndex, weekdayName } from './dates.js';
 
-// Streak milestones follow the achievement spec: each one upgrades the user's cooking identity.
-export const MILESTONES = [
-  { days: 7, name: 'Beginner Chef', reward: 'First consistency achievement.' },
-  { days: 30, name: 'Consistent Chef', reward: 'Unlock a special profile badge.' },
-  { days: 90, name: 'Food Explorer', reward: 'Unlock an exclusive cooking collection.' },
-  { days: 180, name: 'Nutrition Pro', reward: 'Unlock advanced cooking statistics.' },
-  { days: 365, name: 'Master Chef', reward: 'Exclusive annual badge and cooking-year recap.', legendary: true },
-];
+// Milestone ladder from the client: 7 days first, then every 30 days forever (30, 60, ... 360, 390, ...).
+const FIRST_MILESTONE = 7;
+const MILESTONE_STEP = 30;
+
+const NAMED_MILESTONES = {
+  7: { name: 'Beginner Chef', reward: 'First consistency achievement.' },
+  30: { name: 'Consistent Chef', reward: 'Unlock a special profile badge.' },
+  90: { name: 'Food Explorer', reward: 'Unlock an exclusive cooking collection.' },
+  180: { name: 'Nutrition Pro', reward: 'Unlock advanced cooking statistics.' },
+};
+const DEFAULT_MILESTONE = { name: 'Chef Streak', reward: 'Keep your streak going to unlock more cooking rewards.' };
+
+export function isMilestoneDay(days) {
+  return days === FIRST_MILESTONE || (days >= MILESTONE_STEP && days % MILESTONE_STEP === 0);
+}
+
+export function describeMilestone(days) {
+  const info = NAMED_MILESTONES[days] || DEFAULT_MILESTONE;
+  return { days, name: info.name, reward: info.reward };
+}
+
+/** The milestone before `days` on the ladder, or 0 for the first one. */
+export function previousMilestoneDay(days) {
+  if (days <= FIRST_MILESTONE) return 0;
+  if (days === MILESTONE_STEP) return FIRST_MILESTONE;
+  return days - MILESTONE_STEP;
+}
+
+/** The smallest ladder milestone strictly above `current`. */
+export function nextMilestoneDay(current) {
+  if (current < FIRST_MILESTONE) return FIRST_MILESTONE;
+  return (Math.floor(current / MILESTONE_STEP) + 1) * MILESTONE_STEP;
+}
 
 /**
  * Dates (device calendar dates, see lib/dates.js) on which the user logged a meal, newest first.
@@ -83,15 +108,29 @@ export async function buildStreakPayload(user, today = utcDateString()) {
     };
   });
 
-  const nextMilestone = MILESTONES.find((milestone) => milestone.days > current);
   const claimedSet = new Set((user.claimedMilestones || []).map(Number));
+  const nextDays = nextMilestoneDay(current);
 
-  const milestones = MILESTONES.map((milestone) => ({
-    ...milestone,
-    status:
-      current >= milestone.days ? 'completed' : milestone === nextMilestone ? 'in-progress' : 'locked',
-    claimed: claimedSet.has(milestone.days),
-  }));
+  const milestoneItem = (days) => {
+    const segmentStart = previousMilestoneDay(days);
+    const status = current >= days ? 'completed' : days === nextDays ? 'in-progress' : 'locked';
+    const progress = Math.max(0, Math.min(1, (current - segmentStart) / (days - segmentStart)));
+    return {
+      ...describeMilestone(days),
+      status,
+      claimed: claimedSet.has(days),
+      segmentStart,
+      progress,
+    };
+  };
+
+  // Show the last three completed milestones and the next three upcoming ones.
+  const completedDays = [];
+  for (let days = previousMilestoneDay(nextDays); days > 0 && completedDays.length < 3; days = previousMilestoneDay(days)) {
+    completedDays.unshift(days);
+  }
+  const upcomingDays = [nextDays, nextDays + MILESTONE_STEP, nextDays + 2 * MILESTONE_STEP];
+  const milestones = [...completedDays, ...upcomingDays].map(milestoneItem);
 
   return {
     current,
@@ -100,6 +139,6 @@ export async function buildStreakPayload(user, today = utcDateString()) {
     points: user.points || 0,
     week,
     milestones,
-    daysToNextMilestone: nextMilestone ? nextMilestone.days - current : 0,
+    daysToNextMilestone: nextDays - current,
   };
 }

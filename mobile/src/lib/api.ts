@@ -114,7 +114,8 @@ export interface StreakMilestone {
   reward: string;
   status: 'completed' | 'in-progress' | 'locked';
   claimed?: boolean;
-  legendary?: boolean;
+  segmentStart: number;
+  progress: number;
 }
 
 export interface StreakWeekDay {

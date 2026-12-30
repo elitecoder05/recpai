@@ -202,7 +202,7 @@ async function runTests() {
     const streakRes = await request(server, 'GET', '/api/streak', authHeaders);
     check('Get Streak', streakRes.status === 200 && streakRes.data.streak.current >= 1, `HTTP ${streakRes.status}`);
 
-    // 13. Claim Milestone. Milestones are 7, 30, 90, 180 and 365 days (MILESTONES in src/lib/streak.js).
+    // 13. Claim Milestone. Milestones are 7, then every 30 days (isMilestoneDay in src/lib/streak.js).
     // Today's meal is logged above; seed the six days before it so the streak reaches 7.
     const { User } = await import('./src/models/User.js');
     const { DailyLog } = await import('./src/models/DailyLog.js');

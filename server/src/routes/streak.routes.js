@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 import { requireAuth } from '../lib/auth.js';
-import { buildStreakPayload, currentStreak, MILESTONES } from '../lib/streak.js';
+import { buildStreakPayload, currentStreak, describeMilestone, isMilestoneDay } from '../lib/streak.js';
 import { User } from '../models/User.js';
 
 const router = Router();
@@ -24,10 +24,11 @@ router.post('/claim', requireAuth, async (req, res) => {
     return res.status(404).json({ message: 'User not found.' });
   }
 
-  const milestone = MILESTONES.find((m) => m.days === milestoneDays);
-  if (!milestone) {
+  if (!isMilestoneDay(milestoneDays)) {
     return res.status(400).json({ message: 'Invalid milestone.' });
   }
+
+  const milestone = describeMilestone(milestoneDays);
 
   const streakDays = await currentStreak(user, req.localToday);
   if (streakDays < milestone.days) {
