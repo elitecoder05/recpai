@@ -1,11 +1,13 @@
 import { DailyLog } from '../models/DailyLog.js';
 import { shiftDate, utcDateString, weekdayIndex, weekdayName } from './dates.js';
 
-// Streak goals follow the product plan: one week, one month, then two months of daily logging.
+// Streak milestones follow the achievement spec: each one upgrades the user's cooking identity.
 export const MILESTONES = [
-  { days: 7, name: 'Week Warrior', reward: 'Consistency badge + 200 pts' },
-  { days: 30, name: 'Month Master', reward: '1 month of Premium free' },
-  { days: 60, name: 'Two-Month Legend', reward: 'Exclusive avatar + 1000 pts' },
+  { days: 7, name: 'Beginner Chef', reward: 'First consistency achievement.' },
+  { days: 30, name: 'Consistent Chef', reward: 'Unlock a special profile badge.' },
+  { days: 90, name: 'Food Explorer', reward: 'Unlock an exclusive cooking collection.' },
+  { days: 180, name: 'Nutrition Pro', reward: 'Unlock advanced cooking statistics.' },
+  { days: 365, name: 'Master Chef', reward: 'Exclusive annual badge and cooking-year recap.', legendary: true },
 ];
 
 /**

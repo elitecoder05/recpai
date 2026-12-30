@@ -1,6 +1,17 @@
 import type { ReactNode } from 'react';
 import { useCallback, useState } from 'react';
-import { Pressable, ActivityIndicator, ScrollView, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  Image,
+  Pressable,
+  ActivityIndicator,
+  ScrollView,
+  Text,
+  View,
+  type ImageSourcePropType,
+  type ImageStyle,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
@@ -12,9 +23,7 @@ import { StreakHero } from '@/components/streak/StreakHero';
 import {
   BookIcon,
   CheckCircleIcon,
-  CheckIcon,
   FlameTileIcon,
-  StarIcon,
   TrophyIcon,
 } from '@/components/icons';
 import { api, type StreakPayload } from '@/lib/api';
@@ -27,6 +36,15 @@ type RewardItem = {
   title: string;
   requirement: string;
   reward: string;
+};
+
+/** Badge artwork from the achievement spec, keyed by streak days. */
+const BADGE_IMAGES: Record<number, ImageSourcePropType> = {
+  7: require('@/assets/images/badges/badge-7.jpeg'),
+  30: require('@/assets/images/badges/badge-30.jpeg'),
+  90: require('@/assets/images/badges/badge-90.jpeg'),
+  180: require('@/assets/images/badges/badge-180.jpeg'),
+  365: require('@/assets/images/badges/badge-365.jpeg'),
 };
 
 /** Exact reward values are still being finalized — treat as placeholders. */
@@ -187,16 +205,21 @@ export default function StreakScreen() {
             return (
               <View key={milestone.name} style={[card(scale), milestoneCard(scale)]}>
                 <View style={milestoneIcon(milestone.status, scale)}>
-                  {milestone.status === 'completed' ? (
-                    <CheckIcon size={20 * scale} color="#5E7350" />
-                  ) : milestone.status === 'in-progress' ? (
-                    <FlameTileIcon size={22 * scale} />
-                  ) : (
-                    <TrophyIcon size={22 * scale} color={NutriColors.textFaint} />
-                  )}
+                  <Image
+                    source={BADGE_IMAGES[milestone.days]}
+                    resizeMode="cover"
+                    style={badgeImage(milestone.status, scale)}
+                  />
                 </View>
                 <View style={styles.milestoneText}>
-                  <Text style={milestoneName(scale)}>{milestone.name}</Text>
+                  <Text style={milestoneName(scale)}>
+                    {`${milestone.days} days – ${milestone.name}`}
+                  </Text>
+                  {milestone.legendary ? (
+                    <View style={legendaryChip(scale)}>
+                      <Text style={legendaryChipText(scale)}>Legendary achievement</Text>
+                    </View>
+                  ) : null}
                   <Text style={milestoneReward(scale)}>{milestone.reward}</Text>
                   {milestone.status === 'in-progress' ? (
                     <View style={progressTrack(scale)}>
@@ -265,11 +288,11 @@ export default function StreakScreen() {
           {REWARD_CATALOG[rewardCycle].map((reward) => (
             <View key={reward.key} style={[card(scale), rewardCard(scale)]}>
               <View style={rewardIconWrap(scale)}>
-                {rewardCycle === 'weekly' ? (
-                  <StarIcon size={22 * scale} color={NutriColors.amber} />
-                ) : (
-                  <TrophyIcon size={22 * scale} color={NutriColors.amber} />
-                )}
+                <Image
+                  source={BADGE_IMAGES[rewardCycle === 'weekly' ? 7 : 90]}
+                  resizeMode="cover"
+                  style={rewardBadgeImage(scale)}
+                />
               </View>
               <View style={styles.rewardText}>
                 <Text style={rewardTitle(scale)}>{reward.title}</Text>
@@ -404,17 +427,40 @@ const milestoneCard = (scale: number): ViewStyle => ({
 });
 
 const milestoneIcon = (status: string, scale: number): ViewStyle => ({
+  width: 58 * scale,
+  height: 58 * scale,
+  borderRadius: 16 * scale,
+  overflow: 'hidden',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: NutriColors.track,
+});
+
+const badgeImage = (status: string, scale: number): ImageStyle => ({
+  width: '100%',
+  height: '100%',
+  opacity: status === 'locked' ? 0.45 : 1,
+});
+
+const rewardBadgeImage = (scale: number): ImageStyle => ({
   width: 44 * scale,
   height: 44 * scale,
   borderRadius: 14 * scale,
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor:
-    status === 'completed'
-      ? 'rgba(120, 139, 104, 0.18)'
-      : status === 'in-progress'
-        ? 'rgba(201, 155, 112, 0.16)'
-        : NutriColors.track,
+});
+
+const legendaryChip = (scale: number): ViewStyle => ({
+  alignSelf: 'flex-start',
+  marginTop: 5 * scale,
+  paddingHorizontal: 9 * scale,
+  paddingVertical: 3 * scale,
+  borderRadius: 8 * scale,
+  backgroundColor: 'rgba(94, 115, 80, 0.16)',
+});
+
+const legendaryChipText = (scale: number): TextStyle => ({
+  color: '#5E7350',
+  fontSize: 11 * scale,
+  fontWeight: '600',
 });
 
 const milestoneName = (scale: number): TextStyle => ({

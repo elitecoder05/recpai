@@ -686,7 +686,7 @@ Rules:
 - If the photo shows raw meat, poultry, fish, or another specific protein, the recipe must use that protein — never substitute an unrelated ingredient such as paneer or tofu.
 - detectedItem and detectedItems must describe what is really in the photo.
 - Ingredients must have realistic quantities for ${servings} servings.
-- groceries is the shopping list: what to buy and how much, in pack sizes people actually buy (e.g. "500 g", "1 pc", "1 small bottle"). It must contain between 5 and 10 products (add staple items like oil, salt, or spices when needed to reach 5).
+- groceries is the shopping list: what to buy and how much, in pack sizes people actually buy (e.g. "500 g", "1 pc", "1 small bottle"). It must have EXACTLY one grocery item for EACH item in ingredients, in the same order, so the number of groceries always equals the number of ingredients. Name each grocery item the same as its ingredient (without the preparation note, e.g. "Paneer" for "paneer cubes (250 g)"), and choose the pack size that covers that ingredient's quantity. Never skip a staple like oil, salt, or spices, and never add extra grocery items beyond the ingredients.
 - steps must be clear numbered cooking instructions with timings.
 - nutrition must be a realistic estimate for ONE person's single serving (one plate) of this recipe, regardless of the servings count — never the total for all servings.
 - prepTimeMinutes is total time from prep to plate.
