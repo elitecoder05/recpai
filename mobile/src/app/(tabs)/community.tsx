@@ -204,6 +204,7 @@ export default function CommunityScreen() {
     <View style={styles.root}>
       <StatusBar style="dark" />
       <ScrollView
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <Text style={title(scale)}>Community</Text>

@@ -57,7 +57,7 @@ export function AuthScreen() {
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={scrollContent(scale)} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={scrollContent(scale)} showsVerticalScrollIndicator={false}>
         <View style={logoWrap(scale)}>
           <FlameIcon size={54 * scale} />
         </View>

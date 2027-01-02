@@ -187,6 +187,7 @@ export default function StreakScreen() {
     <View style={styles.root}>
       <StatusBar style="dark" />
       <ScrollView
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <Text style={title(scale)}>Your Streak</Text>

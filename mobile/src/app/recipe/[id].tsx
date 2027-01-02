@@ -111,7 +111,7 @@ export default function RecipeDetailScreen() {
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 * scale }}>
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <View style={heroWrap}>
           {recipe.imageUrl ? (
             <Image source={{ uri: recipe.imageUrl }} style={heroImage(scale)} contentFit="cover" />

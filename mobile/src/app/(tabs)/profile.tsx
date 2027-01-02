@@ -388,7 +388,7 @@ export default function ProfileScreen() {
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 * scale }}>
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 200 * scale }}>
         <View style={topRow(scale)}>
           <Pressable onPress={() => setSettingsVisible(true)} style={gearButton(scale)}>
             <GearIcon size={22 * scale} color={NutriColors.textDim} />

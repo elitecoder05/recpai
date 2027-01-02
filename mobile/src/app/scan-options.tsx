@@ -107,7 +107,7 @@ export default function ScanOptionsScreen() {
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar style="dark" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 * scale }}>
+      <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 * scale }}>
         <View style={headerRow(scale)}>
           <Pressable onPress={() => router.back()} style={backButton(scale)}>
             <ArrowLeftIcon size={24 * scale} color="#27221E" />
